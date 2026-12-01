@@ -31,7 +31,6 @@
  const interact=EW.Player.prototype.interact;EW.Player.prototype.interact=function(){if(this.cooldown>0)return;if(this.s.repair?.hammer&&this.s.repair.interact()){this.cooldown=.4;return;}if(this.s.kitchen?.interact()){this.cooldown=.35;return;}interact.call(this);};
  const eat=EW.Player.prototype.eat;EW.Player.prototype.eat=function(){if(!(this.inv.cooked>0)||this.hunger>=100)return eat.call(this);this.inv.cooked--;this.hunger=Math.min(100,this.hunger+52);this.health=Math.min(this.s.rogue.maxHealth,this.health+14);this.s.kitchen.buff=this.s.kitchen.phase;this.s.audio.play('eat');this.s.message('Cooked meal · +52 hunger / +14 health / +10% speed until next dusk or dawn');};
  const init=EW.initV3;EW.initV3=function(s){init(s);s.kitchen=new EW.Kitchen(s);s.player.inv.cooked??=0;
-  if(!s.pendingSave)s.worldMap.addStructure('chest',1230,1245);
   s.hud.root.addEventListener('click',e=>{let b=e.target.closest('[data-store]');if(!b||s.paused||s.ended||s.pendingSave)return;e.stopImmediatePropagation();let [action,key]=b.dataset.store.split(':');if(action==='close')s.kitchen.open=null;else s.kitchen.transfer(key,action==='take');s.hud.render(true);},true);
  };
  const update=EW.updateV3;EW.updateV3=function(s,dt){update(s,dt);s.kitchen.update(dt);};

@@ -13,6 +13,6 @@
  };
  const capture=EW.captureV3;EW.captureV3=function(s,mode){capture(s,mode);if(['build','homestead','night'].includes(mode)){
   let e=s.enemies.spawn(1450,1160);s.ranged.make(e);e.sprite.setTint(0xffe6a0).setDepth(e.y);s.ranged.fire(e,{x:1320,y:1160});s.ranged.update(.22);
-  let wall=s.worldMap.addStructure('stonewall',1360,1160);wall.hp=48;s.worldMap.addStructure('kitchen',1170,1290);s.worldMap.addStructure('bed',1080,1250);s.durability.update(0);s.kitchen.update(0);s.hud.render(true);
+  let wall=s.worldMap.addStructure('stonewall',1360,1160);wall.hp=48;s.worldMap.addStructure('kitchen',1170,1290);s.worldMap.addStructure('bed',1080,1250);s.worldMap.addStructure('chest',1230,1245);s.durability.update(0);s.kitchen.update(0);s.hud.render(true);
  }};
 })();
