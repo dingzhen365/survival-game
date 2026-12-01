@@ -163,3 +163,32 @@ The old v4 Artisan assertion expected a free sword. It was changed to expect no 
 Browser execution was deliberately not retried, per the brief: known HTTP startup failure `listen EPERM 127.0.0.1:8080` and Chromium `setsockopt: Operation not permitted`. `validation/v4b-browser-status.json` records this as blocked with zero checks run. On an unrestricted machine, the pending commands are `bash validation/run-browser.sh` and `bash validation/playtest-run.sh`. Real-input HP, sound audibility/mute, render/layout quality, and screenshot recapture still require that outside run. No synthetic screenshots were generated.
 
 Session token usage is not exposed by the available tools, so no measured token total is claimed.
+
+## v4c — confirmed interaction bugs and failure diagnosis — 2026-12-01
+
+### Targeted fixes
+
+- **Bug A, capture inventory:** `main.js` now merges the capture resource grant into the initialized inventory with `Object.assign`. It no longer deletes `cooked`, `ore`, or `parts`. The regression calls the shipped `setupCapture` for cover/night/build/pack/homestead/awakening: all three keys remain numeric zero, and subsequent daytime Artisan work produces exactly 2 finite parts. This uses real game classes with service doubles, not a browser load.
+- **Bug B, ore pre-emption:** the outer mining wrapper now resolves explicit home interactions before gathering ore. Without a hammer, precedence is: existing workbench exchange within 75px; existing beacon interaction path within 92px; kitchen/bed/chest within 77px; visitor within 75px; plot within 65px; upgradeable timber wall within 80px; ore within 65px when no enemy is within 80px; then the existing pet/combat/resource fallback. Each target keeps its original eligibility rules and cooldown. Equipped hammer repair retains the existing interaction chain. Mining deliberately still beats nearby rabbits. The regression places a planted plot 47px away and ore 20px away, verifies E waters without striking ore, then verifies visitor recruitment, wall upgrading even beside a rabbit, mining beside that rabbit without consuming food, and mining with no other target. Existing five-strike mining and bench exchange tests also pass.
+
+### Diagnosis outcomes
+
+1. **Second S save: confirmed game bug, fixed.** The actual `Scene.create` keyboard callback returned on `rogue.choices.length` before reaching S. Regression reproduced exactly one storage write after two S presses when an earned level-up was pending. S now saves before the choice guard, while ended/pending-continue guards and repeat suppression remain. The regression dispatches the actual registered keyboard callbacks: an initial nights=0 save is overwritten during the three-choice UI with nights=1, coins=37, night time=125. `Save.read` accepts it and restore recovers those exact values. Saving leaves the three choices open. This is keyboard-handler simulation, not real keyboard/browser evidence.
+2. **Workbench slingshot click: confirmed menu mutation defect, fixed; historical mouse failure needs outside confirmation.** `weapons.js` removed and recreated `.weapon-craft` on every HUD render, including unchanged capture frames. Removing the recipe subtree can reset a scrolled menu and detach the mouse-down target before mouse-up/click. It now retains that subtree while weapon ownership/levels are unchanged and rebuilds when those values change or a fresh craft panel appears. The DOM-double regression failed reference identity before the fix and now retains the same node through 20 renders, invokes the shipped delegated click handler, crafts Lv1 sling for exactly 6 wood/2 stone, and refreshes the menu after acquisition. The test fixture's daytime position (1100,1015), materials, and starting slot count satisfy the actual craft guards; no guard defect was found. The outside driver already locates the actual `craft:sling` button and reads its bounding rectangle, rather than guessing a fixed coordinate. Without browser hit-testing we cannot establish whether its failed click was due to this churn, an overlay, or stale coordinates. The real-mouse check remains required outside this sandbox; no browser success is claimed.
+
+### Validation
+
+| Check | v4c result |
+| --- | --- |
+| `node --check` on touched runtime files main.js, mining.js, weapons.js and validation/v4-logic.mjs | Passed |
+| `node validation/static.mjs` | Passed; 38 game files, local references/source restrictions/size cap/existing screenshot checks |
+| `node validation/v3-logic.mjs` | 14/14 passed; legacy regression scope |
+| `node validation/save.mjs` | 7/7 passed; legacy save/manual offering scope |
+| `node validation/v4-logic.mjs` | 58/58 passed, including four new capture/interact/save/menu regression cases |
+| `git diff --check`, alternate-history diff check | Passed |
+| Browser runner and playtest driver | **Blocked by known sandbox EPERM; deliberately not run** |
+| Real shot loads, keyboard/mouse, hit-testing and screenshot validation | **Pending outside-sandbox execution** |
+
+The v4 simulation still finishes night 1 at 77.405 HP. Simulation/DOM doubles do not establish browser rendering, physical input, or screenshot correctness. Game file bytes total **1,356,440 (~1.29 MiB)**, below 48 MiB. Existing screenshots retain their recorded hashes. README, both forbidden license texts, assets and bundle output were untouched. No assertions were weakened; no eval/new Function, dependencies, external assets or network calls were added.
+
+Each fix was committed separately to `.v4-history.git` (0e2ee70 capture, 533a1fe mining, 012c35d save, f8f7c75 menu, followed by 4a93ceb preserving existing interaction cooldowns and using earned XP in the save regression). Real `.git` remains at 912699c. No push or submission occurred. Exact session token usage is unavailable from the exposed tools, so a measured total cannot be reported.
