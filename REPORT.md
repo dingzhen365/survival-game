@@ -317,3 +317,35 @@ Sandbox verification passed:
 - `node validation/static.mjs` passed: game 1,391,868 bytes, 42 local HTML/CSS references, below 48 MiB; no forbidden constructs or external source references. Existing packaged outputs remain unchanged; this does not mean they were rebuilt from v5c.
 
 External agent must rerun **`bash validation/run-v5.sh all`** in full (diag, ecology, awakening, aggressive, cautious), then **`bash validation/run-browser.sh`**, against this committed source. In particular confirm that real mouse input selects bread after scrolling, E starts it at exactly 4 seconds and consumes wheat, and E collects/Q eats it. Browser input/rendering, screenshots and real playtest outcomes are not claimed here. No push or competition submission performed.
+
+## v5d · ordinary-start HUD crash repair (2026-12-01)
+
+External aggressive failure supplied for this session (verbatim):
+```
+PLAYTEST ERROR Game did not become ready
+FAIL zero JS exceptions during full playthrough :: [{"exceptionId":1,"text":"Uncaught","lineNumber":38,"columnNumber":539,"scriptId":"35","url":"http://127.0.0.1:8080/src/v5-companions.js","stackTrace":{"callFrames":[{"functionName":"EW.HUD.render",...}]}}]
+PASS zero external network requests
+PLAYTEST 1/3 passed
+```
+
+Confirmed cause: base `EW.initV3` in `v3.js` creates `s.pets`, then calls `s.npcs.arrive()` when both `pendingSave` and `capture` are absent. `NPCs.arrive()` announces the first Artisan through `Scene.message()`, which synchronously calls `s.hud.render(true)`. The outer bosses init wrapper has not resumed yet, so `s.bosses` is still undefined. The companions HUD reaches `s.bosses.active` and throws before initialization completes. The HUD constructor's earlier render has no pets and returns safely. Cover capture and saved-start initialization skip this arrival, explaining why those routes did not expose the crash.
+
+The new Node regression uses the shipped initV3, NPC arrival, Scene.message and HUD render adapters with DOM/Phaser services doubled. Before the fix, `node validation/v5-startup-unit.mjs --repro` reproduced the TypeError with `v5-companions.js` and `arrive` in the stack, both without and with the kitchen-scroll wrapper. That flag records the pre-fix expectation; the normal regression command below is for repaired source. Kitchen-scroll invokes its captured render exactly once and has no init wrapper; changing its presence does not change this early render. This establishes a pre-existing initialization-order defect rather than evidence that v5c introduced an extra render. The earlier external v5b successful run alone cannot establish which startup state it exercised.
+
+Runtime change is one optional-access character in `game/src/v5-companions.js`: `s.bosses.active` → `s.bosses?.active`. This is the explicitly requested minimal guard at the confirmed failure point. All new test logic is in `validation/v5-startup-unit.mjs`; no additional runtime file or script wiring is needed. No features, tuning or initialization order changed. The regression also checks exactly one arrival render in this window, completion of bosses/pantry initialization, preserved crow Boss direction/distance text, valid post-init save snapshot, and no arrival render on cover/saved startup.
+
+Audit: reviewed all v5 init/render/save wrappers. Crops, territories and pantry HUD adapters guard their own uninitialized subsystems. Their init wrappers create systems or register input handlers after inner initialization returns; those handlers are not invoked in the synchronous arrival window. The continuity offer/restore renders occur outside fresh-start initialization. Neither the arrival/message/render chain nor the v5 init wrappers invoke Save.snapshot; instrumentation confirmed zero snapshot calls during initialization and render. The direct bosses snapshot access in `bosses.js`, and garden/territories/pantry snapshot accesses, therefore remain unchanged. Post-init snapshot validity is checked by the new regression and full save regression.
+
+Sandbox verification passed:
+- `node --check game/src/v5-companions.js`, `node --check game/src/v5-kitchen-scroll.js`, `node --check validation/v5-startup-unit.mjs`.
+- `node validation/v5-startup-unit.mjs`: actual ordinary initialization completes with/without kitchen-scroll; cover/saved init, crow scout and post-init save checks pass (also imports the 72/72 original logic harness).
+- `node validation/v4-logic.mjs`: 72/72 passed.
+- `node validation/v5-continuity-unit.mjs`, `node validation/v5-ecology-unit.mjs`, `node validation/v5-kitchen-scroll-unit.mjs`: all passed, including kitchen scroll, registered recipe selection and KeyE cooking/collection regression.
+- `node validation/static.mjs`: passed; game 1,391,869 bytes, 42 local references, below 48 MiB. Existing packaged outputs were checked but not rebuilt from this source.
+
+External agent must rerun against this exact committed source:
+1. `bash validation/run-v5.sh aggressive`
+2. `bash validation/run-v5.sh cautious`
+3. `bash validation/run-browser.sh`
+
+Confirm ordinary no-shot startup reaches gameReady, zero JS exceptions/external requests, and the required full-playthrough results. Browser execution, real input, screenshots and external pass results are not claimed by this sandbox session. No browser/server was launched, no push or competition submission performed. Generated validation logs/JSON and session/history metadata are excluded from the incremental commit.
