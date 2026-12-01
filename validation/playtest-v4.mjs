@@ -44,7 +44,7 @@ async function gather(type,resKey,need){
 await gather('tree','wood',3);
 await gather('rock','stone',4);
 await gather('berry','food',2);
-await js('emberwild.player.inv={wood:100,stone:100,food:10,ember:0}');
+await js('emberwild.player.inv={wood:100,stone:100,food:10,ember:0,parts:0,ore:0,cooked:0}');
 await js('(()=>{emberwild.player.sprite.setPosition(1200,1135);return 1;})()');
 async function findSpot(){return await js('(()=>{let s=emberwild,c=s.crafting;for(let dx of [-90,-40,0,40,90])for(let dy of [-60,0,60,110]){s.input.activePointer.x=640+dx;s.input.activePointer.y=360+dy;c.position();if(c.valid)return {x:640+dx,y:360+dy};}return null;})()');}
 async function buildKey(digit,recipe,label,isPlot){
@@ -126,7 +126,8 @@ for(let i=0;i<30&&await js('!!emberwild.bosses.active');i++){
 note(await js('emberwild.bosses.defeated.includes(1)'),'v4b · real SPACE defeats small Boss and opens dawn gate');
 await js('emberwild.capture=null;emberwild.hitStop=0');
 await js('emberwild.daynight.time=159.9');
-await wait(2500);
+for(let i=0;i<24;i++){await wait(250);let state=await st();if(state.choices)await keyPress('Digit1','1');if(!state.isNight)break;}
+
 let sd=await st();
 note(!sd.isNight&&sd.nights===1,'dawn arrives, night counted','nights '+sd.nights+' day '+sd.day+' summary: '+sd.summary);
 await shot('04-dawn');

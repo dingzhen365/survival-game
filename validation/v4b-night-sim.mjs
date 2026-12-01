@@ -29,6 +29,6 @@ export function nightSimulation({check,E,locate}){
    minHP=Math.min(minHP,p.health);
   }
   console.log('NIGHT1 SIM '+JSON.stringify({hp:s.player.health,minHP,hits,seconds:steps/60,kills:s.rogue.kills,level:s.rogue.level,bosses:s.bosses.defeated,scope:'fixed-step class simulation with approximate collisions, not real input'}));
-  assert.equal(s.player.nights,1,'night must complete, including Boss');assert.ok(s.bosses.defeated.includes(1));assert.ok(s.player.health>=60,'careful-player HP '+s.player.health+' must be >=60');
+  assert.equal(s.player.nights,1,'night must complete, including Boss');assert.equal(s.bosses.defeated.join(','),'1');assert.ok(s.player.health>=60,'careful-player HP '+s.player.health+' must be >=60');
  });
 }

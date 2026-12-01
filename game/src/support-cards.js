@@ -18,6 +18,8 @@
  const hit=EW.Enemies.prototype.hit;EW.Enemies.prototype.hit=function(e,n){let c=this.s.supportCards;if(c?.actor)n*=1+c.stats.npc+(c.actor.role==='Warrior'?c.stats.warrior:0);else if(c?.defending&&n===9)n*=1+c.stats.trap;return hit.call(this,e,Math.round(n*100)/100);};
  const defense=EW.Defenses.prototype.update;EW.Defenses.prototype.update=function(dt){let c=this.s.supportCards;if(!c)return defense.call(this,dt);c.defending=true;try{return defense.call(this,dt);}finally{c.defending=false;}};
  const max=EW.Durability.prototype.max;EW.Durability.prototype.max=function(o){let base=max.call(this,o);return (o.type.includes('wall')||o.type==='reinforcedstone')?base*Math.pow(1.5,this.s.supportCards?.stats.wall||0):base;};
+ const add=EW.World.prototype.addStructure;EW.World.prototype.addStructure=function(type,x,y){let o=add.call(this,type,x,y);if(type.startsWith('reinforced')&&this.s.supportCards){let factor=Math.pow(1.5,this.s.supportCards.stats.wall);o.hp=o.maxHp=(type==='reinforcedwall'?200:360)*factor;}return o;};
+ const upgrade=EW.Defenses.prototype.upgrade;EW.Defenses.prototype.upgrade=function(){let walls=this.s.worldMap.structures.filter(o=>o.type==='wall'&&!o.stone),result=upgrade.call(this);for(let o of walls)if(o.stone){let factor=Math.pow(1.5,this.s.supportCards?.stats.wall||0);o.hp=o.maxHp=200*factor;}return result;};
  const init=EW.initV3;EW.initV3=function(s){init(s);s.supportCards=new EW.SupportCards(s);};
  const snap=EW.Save.snapshot.bind(EW.Save);EW.Save.snapshot=function(s){let v=snap(s);v.v4b.support={...s.supportCards.stats};return v;};
  const restore=EW.Save.restore.bind(EW.Save);EW.Save.restore=function(s){let v=s.pendingSave?.v4b?.support;restore(s);if(v)Object.assign(s.supportCards.stats,v);s.hud.render(true);};

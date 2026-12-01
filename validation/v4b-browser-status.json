@@ -1,0 +1,9 @@
+{
+  "status": "blocked",
+  "executed": false,
+  "passed": 0,
+  "scope": "v4b browser and real-input checks were not run; user explicitly directed no retries inside this sandbox",
+  "knownBlockers": ["HTTP listen EPERM 127.0.0.1:8080", "Chromium setsockopt: Operation not permitted"],
+  "pendingCommands": ["bash validation/run-browser.sh", "bash validation/playtest-run.sh"],
+  "screenshots": "existing v3 JPEGs retained without modification"
+}

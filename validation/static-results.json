@@ -1,13 +1,13 @@
 {
-  "gameFiles": 30,
-  "gameEntries": 33,
-  "gameBytes": 1321072,
-  "indexBytes": 1244,
+  "gameFiles": 38,
+  "gameEntries": 41,
+  "gameBytes": 1355902,
+  "indexBytes": 1556,
   "dossierBytes": 1076558,
   "dossierSha256": "0a01385e65f4d61a121ae3a6312e42fc7827b2e1b7d21dff7e36b82b5954e414",
   "outputFiles": 28,
   "identicalOutputs": true,
-  "references": 26,
+  "references": 34,
   "images": [
     {
       "file": "01-cover.jpg",
