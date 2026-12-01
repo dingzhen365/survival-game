@@ -1,41 +1,41 @@
 {
-  "gameFiles": 38,
-  "gameEntries": 41,
-  "gameBytes": 1356440,
-  "indexBytes": 1556,
+  "gameFiles": 58,
+  "gameEntries": 61,
+  "gameBytes": 1452138,
+  "indexBytes": 2380,
   "dossierBytes": 1076558,
   "dossierSha256": "0a01385e65f4d61a121ae3a6312e42fc7827b2e1b7d21dff7e36b82b5954e414",
   "outputFiles": 28,
   "identicalOutputs": true,
-  "references": 34,
+  "references": 54,
   "images": [
     {
       "file": "01-cover.jpg",
-      "bytes": 191314,
+      "bytes": 213453,
       "width": 1280,
       "height": 720,
-      "sha256": "5555c8392adbaea82293d7de8677aded1ad9ad8e532dbfdb3e2e121c3fe06159"
+      "sha256": "e8d93f245713e89440797942c8f408b34eb712fdb764b449bf59b34863c96a01"
     },
     {
-      "file": "02-night.jpg",
-      "bytes": 182667,
+      "file": "02-fishing.jpg",
+      "bytes": 214185,
       "width": 1280,
       "height": 720,
-      "sha256": "5eb8189c457244c6efd622c68d888bd7061597f8a4ee94a07bba57c6c0e0581d"
+      "sha256": "f059512ce29e607d92d7efac1954497a0af0c1b30214c3f878fef9998ecf1ab2"
     },
     {
-      "file": "03-build.jpg",
-      "bytes": 169850,
+      "file": "03-market.jpg",
+      "bytes": 208486,
       "width": 1280,
       "height": 720,
-      "sha256": "e8236f0517207c03778c9a709b36c141121362086c98bff8099417ded7232924"
+      "sha256": "f8b845f953f14a9bf1588578e06068d68257f88fdc011f10c3c22be8e6514a31"
     },
     {
-      "file": "04-inventory.jpg",
-      "bytes": 204647,
+      "file": "04-homestead.jpg",
+      "bytes": 199796,
       "width": 1280,
       "height": 720,
-      "sha256": "678fd6dbb5e2559aa6a3ea3c0f741b463285d4d97dc726fcb869977773c91847"
+      "sha256": "01a6f5e9f71320ff9663f629b4ce17223222232dcefc3db1d591ed60e56ffee1"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "status": "failed",
-  "passed": 56,
+  "passed": 63,
   "total": 67,
   "findings": [
     {
@@ -11,7 +11,7 @@
     {
       "name": "real-key movement (D)",
       "ok": true,
-      "detail": "x 1200 -> 1251"
+      "detail": "x 1200 -> 1248"
     },
     {
       "name": "E gathers tree (real key)",
@@ -55,8 +55,8 @@
     },
     {
       "name": "E waters plot",
-      "ok": false,
-      "detail": "watered false"
+      "ok": true,
+      "detail": "watered true"
     },
     {
       "name": "E feeds rabbit -> tamed pet (<=3 tries)",
@@ -111,7 +111,7 @@
     {
       "name": "night combat yields kills",
       "ok": true,
-      "detail": "kills 20 coins 40 level 4 xp 12 hpMin 47.4"
+      "detail": "kills 20 coins 40 level 4 xp 12 hpMin 62.3"
     },
     {
       "name": "night kills mint coins",
@@ -140,12 +140,12 @@
     },
     {
       "name": "E recruits wanderer (Artisan)",
-      "ok": false,
-      "detail": "people 0 -> 0 coins 52 -> 52 cost 10"
+      "ok": true,
+      "detail": "people 0 -> 1 coins 52 -> 42 cost 10"
     },
     {
       "name": "recruit deducts exact cost",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -165,13 +165,13 @@
     },
     {
       "name": "continue resumes saved game",
-      "ok": true,
-      "detail": "clicked true paused false"
+      "ok": false,
+      "detail": "clicked true paused true"
     },
     {
       "name": "save restores nights/coins/NPCs",
-      "ok": false,
-      "detail": "nights 0/1 coins 0/52 npcs 0/0"
+      "ok": true,
+      "detail": "nights 1/1 coins 42/42 npcs 1/1"
     },
     {
       "name": "save restores plots",
@@ -181,7 +181,7 @@
     {
       "name": "no UI overflow / clipping at 1280x720",
       "ok": true,
-      "detail": "checked 6 els :: "
+      "detail": "checked 7 els :: "
     },
     {
       "name": "help overlay fits",
@@ -191,7 +191,7 @@
     {
       "name": "crafting panel fits",
       "ok": true,
-      "detail": "checked 1 :: "
+      "detail": "checked 0 :: "
     },
     {
       "name": "v4 · Spitters appear from wave 2; turret range exceeds spitter range",
@@ -210,7 +210,7 @@
     },
     {
       "name": "v4 · Every new block has durability and slow chewing drops partial parts",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -245,7 +245,7 @@
     },
     {
       "name": "v4 · Farmer waters crops and Artisan slowly deposits mined ore",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -255,7 +255,7 @@
     },
     {
       "name": "v4 · V4 saves accept new resources blocks cooking storage and NPC health",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -315,7 +315,7 @@
     },
     {
       "name": "v4b · real workbench click crafts sling for 6 wood + 2 stone",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {
@@ -340,23 +340,23 @@
     }
   ],
   "balance": {
-    "nightKills": 0,
-    "nightEarned": 0,
-    "level": 1,
-    "xp": 0,
-    "coins": 0,
+    "nightKills": 21,
+    "nightEarned": 42,
+    "level": 4,
+    "xp": 35,
+    "coins": 42,
     "wave": 0,
     "totalNpcCost": 150,
     "turretUpkeepPerNight": 2,
-    "fuel": 99,
-    "hunger": 87,
-    "hp": 100,
+    "fuel": 86,
+    "hunger": 84,
+    "hp": 79,
     "inv": {
       "wood": 76,
       "stone": 90,
-      "food": 7,
-      "ember": 0,
-      "parts": 0,
+      "food": 29,
+      "ember": 22,
+      "parts": 2,
       "ore": 0,
       "cooked": 0
     },
