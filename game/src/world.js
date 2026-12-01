@@ -31,7 +31,7 @@ EW.makeTextures=function(s){
 EW.World=class{
  constructor(s,seed=82731,structures=null){this.s=s;this.seed=seed>>>0;this.width=(EW.mapSize?.(s)||{width:2560}).width;this.height=(EW.mapSize?.(s)||{height:2240}).height;this.scale=this.width/2560;this.nodes=[];this.structures=[];this.rng=EW.rng(seed);s.physics.world.setBounds(0,0,this.width,this.height);this.ground(s);this.obstacles=s.physics.add.staticGroup();
  // A hand-cleared camp within a seeded, procedural wilderness.
- for(let i=0;i<(this.scale>1?580:260);i++){let x=60+this.rng()*(this.width-120),y=70+this.rng()*(this.height-140);if(this.water(x,y)||Math.hypot(x-1200,y-1120)<240)continue;this.node(i%7===0?'rock':i%9===0?'berry':'tree',x,y);}
+ for(let i=0;i<(this.scale>1?580:260);i++){let x=60+this.rng()*(this.width-120),y=70+this.rng()*(this.height-140);if(this.water(x,y)||(this.scale>1&&Math.abs(y-1204)<50&&Math.abs(x-this.riverX(y))<170)||Math.hypot(x-1200,y-1120)<240)continue;this.node(i%7===0?'rock':i%9===0?'berry':'tree',x,y);}
  for(const [t,x,y] of [['tree',963,1075],['tree',1045,930],['tree',868,1150],['rock',1340,1210],['rock',1000,1260],['berry',1285,1130],['berry',945,1202],['tree',1408,925],['tree',1020,1380]])this.node(t,x,y);
  if(structures){for(let o of structures)this.addStructure(o.type,o.x,o.y);this.addStructure('beacon',1235,935);return;}
  this.addStructure('fire',1155,1125);this.addStructure('bench',1100,1015);this.addStructure('wall',1050,1080);this.addStructure('wall',1050,1140);this.addStructure('beacon',1235,935);

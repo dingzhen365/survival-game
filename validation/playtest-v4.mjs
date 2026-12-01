@@ -1,7 +1,8 @@
 import {cautious,installDawnProbe,cautiousMove,kite,resolveGifts} from './v5-playtest-tools.mjs';
+import {v6Cases} from './v6-playtest-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
 import {writeFileSync,mkdirSync} from 'node:fs';
-const resultPath=process.env.PLAYTEST_MODE?'validation/playtest-v5-'+(cautious?'cautious':'aggressive')+'-results.json':'validation/playtest-v4-results.json';
+const resultPath=process.env.PLAYTEST_MODE?'validation/playtest-'+(process.env.PLAYTEST_VERSION||'v5')+'-'+(cautious?'cautious':'aggressive')+'-results.json':'validation/playtest-v4-results.json';
 mkdirSync('validation/playtest-shots',{recursive:true});
 process.on('uncaughtException',error=>{writeFileSync(resultPath,JSON.stringify({status:'failed',passed:0,total:0,findings:[],error:String(error.message),scope:'Browser startup failed; original 38 and new browser checks did not execute'},null,2)+'\n');console.error(error);process.exit(1);});
 let pages;
@@ -48,7 +49,7 @@ async function gather(type,resKey,need){
 await gather('tree','wood',3);
 await gather('rock','stone',4);
 await gather('berry','food',2);
-await js('emberwild.player.inv={wood:100,stone:100,food:10,ember:0,parts:0,ore:0,cooked:0}');
+await js('Object.assign(emberwild.player.inv,{wood:100,stone:100,food:10,ember:0,parts:0,ore:0,cooked:0})');
 await js('(()=>{emberwild.player.sprite.setPosition(1200,1135);return 1;})()');
 async function findSpot(){return await js('(()=>{let s=emberwild,c=s.crafting;for(let dx of [-90,-40,0,40,90])for(let dy of [-60,0,60,110]){s.input.activePointer.x=640+dx;s.input.activePointer.y=360+dy;c.position();if(c.valid)return {x:640+dx,y:360+dy};}return null;})()');}
 async function buildKey(digit,recipe,label,isPlot){
@@ -205,7 +206,7 @@ note(ui3.bad.length===0,'crafting panel fits','checked '+ui3.n+' :: '+ui3.bad.jo
 await keyPress('KeyB','b');
 bal=await js('(()=>{let s=emberwild,r=s.rogue;return {nightKills:r.kills,nightEarned:r.earned,level:r.level,xp:r.xp,coins:r.coins,wave:r.wave,totalNpcCost:150,turretUpkeepPerNight:2,fuel:Math.round(s.daynight.fuel),hunger:Math.round(s.player.hunger),hp:Math.round(s.player.health),inv:s.player.inv,recipes:JSON.stringify(EW.recipes)};})()');
 console.log('BALANCE '+JSON.stringify(bal));
-for(const [name,expression] of v4Cases){
+for(const [name,expression] of [...v4Cases,...(process.env.PLAYTEST_VERSION==='v6'?v6Cases:[])]){
  await load('http://127.0.0.1:8080/?shot=cover');
  note(await js(expression),'v4 · '+name);
 }
