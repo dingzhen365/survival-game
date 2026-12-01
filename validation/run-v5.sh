@@ -3,9 +3,9 @@
 set -euo pipefail
 cd /data/home/makefun/survival
 mode=${1:-diag}
-case "$mode" in diag|awakening|aggressive|cautious|all) ;; *) echo 'Usage: bash validation/run-v5.sh [diag|awakening|aggressive|cautious|all]' >&2; exit 2;; esac
+case "$mode" in diag|ecology|awakening|aggressive|cautious|all) ;; *) echo 'Usage: bash validation/run-v5.sh [diag|ecology|awakening|aggressive|cautious|all]' >&2; exit 2;; esac
 if [ "$mode" = all ]; then
- for phase in diag awakening aggressive cautious; do bash "$0" "$phase"; done
+ for phase in diag ecology awakening aggressive cautious; do bash "$0" "$phase"; done
  exit
 fi
 profile_dir=$(mktemp -d /tmp/emberwild-v5.XXXXXX)
@@ -18,6 +18,7 @@ trap cleanup EXIT
 run_mode(){
  case "$1" in
  diag) node validation/diag-v5-pause.mjs 2>&1 | tee validation/diag-v5-pause.log ;;
+ ecology) node validation/v5-ecology-browser.mjs 2>&1 | tee validation/v5-ecology.log ;;
  awakening) node validation/v5-awakening-browser.mjs 2>&1 | tee validation/v5-awakening.log ;;
  aggressive|cautious) PLAYTEST_MODE="$1" node validation/playtest-v4.mjs 2>&1 | tee "validation/playtest-v5-$1.log" ;;
  esac

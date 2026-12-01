@@ -1,5 +1,6 @@
 import {nightSimulation} from './v4b-night-sim.mjs';
 import {v4bCases} from './v4b-cases.mjs';
+import {v3Cases} from './v3-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
 import vm from 'node:vm';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -145,6 +146,6 @@ check('V5 pending injury and replacement survive save without charging gold twic
 });
 v4bCases({check,scene,E,context,vm,locate,clear});
 nightSimulation({check,E,locate});
-for(let [name,expression]of v4Cases){context.emberwild=scene();assert.equal(vm.runInContext(expression,context),true,name);checks.push('Browser-case logic: '+name);}
+for(let [name,expression]of [...v3Cases.filter(([,expression])=>!expression.includes('document.')&&!expression.includes('tintTopLeft')),...v4Cases]){context.emberwild=scene();assert.equal(vm.runInContext(expression,context),true,name);checks.push('Browser-case logic: '+name);}
 writeFileSync('validation/v4-logic-results.json',JSON.stringify({passed:checks.length,checks,scope:'Actual gameplay classes with Phaser and DOM doubles; not browser/input/render evidence'},null,2)+'\n');
 console.log('V4 LOGIC '+checks.length+'/'+checks.length+' passed');

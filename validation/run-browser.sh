@@ -20,3 +20,5 @@ JS
 fi
 
 node validation/v5-awakening-browser.mjs
+
+node validation/v5-ecology-browser.mjs

@@ -271,3 +271,26 @@ Required external continuation (no game files have changed, so diagnosis still t
 ## v5 continuation · checkpoint 8: crow gold pickup
 - Completed the crow's second collection role: four small ground-gold caches are collectible by player at 32px or crow at 160px. Coins visibly glint on the ground and deplete permanently in saves. Cat treasure still returns gold/parts directly. Updated generic companion label to avoid calling a dog/cat/crow a rabbit.
 - Sandbox: crow distance/exactly-once/depletion unit check, complete 62/62 regression and static checks passed. No browser render evidence yet.
+
+## v5 continuation · final handoff (2026-12-01)
+
+Implemented and committed independently in .v5-history.git, without push:
+- Dawn/pending-gift freeze repair and exact pending choice/XP/level/field restoration, including legacy saves and pending injury choices; external CDP cold-start wait fix included in first commit 45d96bf.
+- Six crops with night-only mushrooms, seed foraging/Farmer trades and returned seeds; four distinct pets with two-pet cap; hunting deer/boar and meat; wolf territory with readable boundary, leash, den destruction/alarm, loot, two-day replenishment and persistence.
+- Ingredient kitchen, until-dawn food buffs, hide armor/fang honing; crow long-range gold caches; only night 1 wave 1 reduced 5→4.
+- README appended controls and verification commands. No new weapon awakening behavior was introduced: the pre-existing six-weapon browser check remains the authority.
+
+Final sandbox verification:
+- 37 game JavaScript files pass node --check. All newly added/changed validation scripts pass syntax; both runner shell scripts pass bash -n.
+- node validation/v4-logic.mjs: 72/72 class/adapter checks passed, including relevant original v3/v4 cases, v4b cases, pending gifts, full v5/legacy save roundtrips and malformed-state rejection. DOM/tint-dependent v3 checks remain in real-browser suite rather than pretending their service doubles provide rendering evidence.
+- node validation/v5-continuity-unit.mjs and node validation/v5-ecology-unit.mjs passed.
+- node validation/static.mjs passed: game approximately 1.39 MB (well below 48 MiB), 41 local HTML/CSS references. Existing packaged outputs are byte-identical; out/ must be rebuilt from final source before submission.
+- Approximate collision night simulation: cautious dawn 75.31 HP / no knockout. This does not satisfy or replace real-browser cautious ≥60 and aggressive survival acceptance.
+
+External agent must still do, in order:
+1. Run `bash validation/run-v5.sh diag` and inspect asserted same-fixture dawn regression (clock/crop progression, ripe stage, visible same pending gifts, XP/level/plots preserved, selection resumes). Then `bash validation/run-browser.sh` for original browser coverage plus six awakenings and new ecology input/screenshots. Or use `bash validation/run-v5.sh all` for the v5 diagnostic, ecology, awakening and both playtest modes, followed by the original browser suite.
+2. Run aggressive and cautious full playtests against this exact source; require zero JS exceptions/external requests, all checks passing, cautious dawn ≥60 and aggressive no knockout. Playtest now selects pending gifts via real keys before ordinary daylight interaction; diagnostic separately proves behavior while gifts remain pending. Cold browser startup waits are 30s in every runner transport.
+3. Inspect new ecology screenshots in validation/ecology-shots/ (six crops, pet pair, kitchen, wolf tracks), and six awakening shots. Refresh affected submission screenshots/ with actual rendered 1280×720 JPEGs ≤256 KiB; inspect HOME panel scrolling and pointer interactions. No new screenshots are claimed by this sandbox.
+4. Review/merge the incremental history commits into submission repo; rebuild deterministic package/dossier twice; run local check --repo --transcripts; include both v5 Codex build sessions in bundle; merge/push/bundle/submit through the established external process, with explicit keypair and credentials kept outside logs/repo. This session made no push or submission.
+
+Deferred to v6 by requested priority: bee/spider nests, bear, inter-species predation and feeding pacification. No additional systems should be added before external regression results are reviewed. If a browser/input failure appears, fix only its demonstrated cause and rerun the affected checks.

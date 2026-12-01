@@ -33,3 +33,12 @@ Build a kitchen, bed, and chest through B. E at the kitchen cooks 1 food in 4 se
 Mine gold-flecked ore outcrops with E (5 strikes yield 4 ore). E near a workbench exchanges 2 ore for 3 gold. Farmers retain their farming work; Artisans retain forging and also mine slowly. Other workers gather supplies. Each villager earns at most 2 gold per day into a chest: walk up and press E to collect. Fighting and player mining remain the main income. Villagers with low HP retreat; combat professions advance toward enemies at night. Melee shade damage is now 9 and dawn heals 15 HP.
 
 Validation: `node validation/v4-logic.mjs` checks the actual game classes with scene doubles. `bash validation/run-browser.sh` and `bash validation/playtest-run.sh` run the browser regressions and extended v4 interactions when local Chromium and loopback sockets are permitted. See REPORT.md for this session's results and environment limitations.
+
+### v5 field additions
+
+- **C** cycles six seed types; **E** sows, waters and harvests. Wild seed patches renew daily; glowing mushroom spores appear at night. A recruited Farmer trades two selected seeds for two gold. Harvests return one seed.
+- Befriend up to **two** animals: rabbit (2 berries, 65%), dog (2 meat), cat (1 cooked meal), crow (2 wheat seeds). Deer flee; boars charge when approached. **SPACE** hunts untamed animals for meat and hide.
+- At a kitchen, choose ingredients in the HOME panel, then **E** to cook and collect; **Q** eats. Wheat makes bread, mushrooms soup, and pepper plus meat spicy roast. Soup/roast damage bonuses last until dawn. A workbench can turn hide into armor or fangs and parts into weapon honing.
+- Wolf tracks mark optional danger. The inner clearing triggers the pack; retreat beyond the territory to disengage. **E** at the den dismantles it but calls more guards. An empty intact den regains one wolf after two days.
+- Pending level gifts keep daylight and watered crops moving while combat waits. Saves retain the same pending gifts, XP, fields and new ecology state.
+- External verification: `bash validation/run-v5.sh all` runs dawn regression, ecology/browser screenshots, six awakenings, aggressive and cautious playtests. Sandbox checks: `node validation/v4-logic.mjs`, `node validation/v5-continuity-unit.mjs`, `node validation/v5-ecology-unit.mjs`, `node validation/static.mjs`.

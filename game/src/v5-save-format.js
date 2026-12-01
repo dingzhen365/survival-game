@@ -18,5 +18,8 @@
   return true;
  };
  // Pointer-down selection survives the moving daylight HUD rebuilding its nodes.
- const init=EW.initV3;EW.initV3=function(s){init(s);s.hud.root.addEventListener('pointerdown',e=>{if(!s.rogue.choices.length||s.pendingSave)return;let b=e.target.closest('[data-upgrade]');if(b){e.preventDefault();e.stopImmediatePropagation();s.rogue.choose(Number(b.dataset.upgrade));return;}if(e.target.closest('[data-action]')&&!e.target.closest('[data-action="save"],[data-action="audio"]')){e.preventDefault();e.stopImmediatePropagation();}},true);};
+ const init=EW.initV3;EW.initV3=function(s){init(s);let picked=false;
+  s.hud.root.addEventListener('pointerdown',e=>{picked=false;if(!s.rogue.choices.length||s.pendingSave)return;let b=e.target.closest('[data-upgrade]');if(b){picked=true;e.preventDefault();e.stopImmediatePropagation();s.rogue.choose(Number(b.dataset.upgrade));}},true);
+  s.hud.root.addEventListener('click',e=>{if(picked){picked=false;e.preventDefault();e.stopImmediatePropagation();return;}if(s.rogue.choices.length&&!s.pendingSave&&e.target.closest('[data-action]')&&!e.target.closest('[data-action="save"],[data-action="audio"]')){e.preventDefault();e.stopImmediatePropagation();}},true);
+ };
 })();
