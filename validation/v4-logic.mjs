@@ -15,6 +15,14 @@ context.window=context;
 vm.createContext(context);
 for(let name of ['world','audio','player','enemies','crafting','daynight','hud','save','awakening','roguelike','farming','defenses','npcs','pets','v3','ranged','durability','repair','kitchen','mining','polish','feedback','cards','bosses','curses','weapons','support-cards','v4b-save'])vm.runInContext(readFileSync('game/src/'+name+'.js','utf8'),context,{filename:name+'.js'});
 const E=context.window.EW;context.EW=E;
+// Load the shipped scene entry point; replace only browser/bootstrap services.
+context.Phaser.Scene=class {};context.Phaser.Game=class {};
+context.innerWidth=1280;context.innerHeight=720;context.addEventListener=()=>{};
+context.document.getElementById=()=>({style:{}});
+context.document.fonts={ready:Promise.resolve()};context.URLSearchParams=URLSearchParams;
+context.location={search:''};
+vm.runInContext(readFileSync('game/src/main.js','utf8'),context,{filename:'main.js'});
+
 function scene(saved=null){
  const callbacks=[];
  let s={paused:false,ended:false,capture:false,pendingSave:saved,add:{graphics:()=>art(),image:(x,y)=>art(x,y),ellipse:(x,y)=>art(x,y),star:(x,y)=>art(x,y),text:(x,y)=>art(x,y),circle:(x,y)=>art(x,y)},time:{delayedCall(_ms,fn){fn();}},audio:{enabled:true,play(){}},hud:{root:{addEventListener(){}},render(){}},floatText(){},message(t){this.lastMessage=t;},finish(won){this.ended=true;this.won=won;},input:{activePointer:{x:0,y:0},keyboard:{addKeys(keys){return Object.fromEntries(keys.split(',').map(k=>[k,{isDown:false}]));},addCapture(){},on(type,fn){callbacks.push(fn);}}},cursors:{left:{},right:{},up:{},down:{}},cameras:{main:{getWorldPoint:(x,y)=>({x,y}),centerOn(){},shake(){}}}};
@@ -26,6 +34,17 @@ function scene(saved=null){
 const checks=[];function check(name,fn){let s=scene();fn(s);checks.push(name);console.log('PASS '+name);}
 function locate(s,x,y){s.player.sprite.setPosition(x,y);s.player.cooldown=0;}
 function clear(s){for(let e of s.enemies.list){e.sprite.destroy();e.shadow.destroy();}s.enemies.list=[];}
+check('Capture setup preserves v4 inventory and Artisan produces numeric parts',s=>{
+ for(let mode of ['cover','night','build','pack','homestead','awakening']){
+  let capture=scene();capture.capture=mode;capture.input.activePointer={};
+  E.Scene.prototype.setupCapture.call(capture,mode);
+  for(let key of ['cooked','ore','parts'])assert.equal(capture.player.inv[key],0,mode+' '+key);
+  capture.daynight.isNight=false;
+  let artisan=capture.npcs.create('Artisan',1380,1030,true);
+  capture.npcs.work(artisan,.1);assert.equal(capture.player.inv.parts,2,mode);
+  assert.ok(Number.isFinite(capture.player.inv.parts));
+ }
+});
 check('Spitters start at night 1 wave 2 and night 2 wave 1',s=>{s.daynight.isNight=true;s.rogue.spawnWave(1);assert.ok(s.enemies.list.every(e=>e.kind!=='spitter'));clear(s);s.rogue.spawnWave(2);assert.ok(s.enemies.list.some(e=>e.kind==='spitter'));clear(s);s.daynight.day=2;s.rogue.spawnWave(1);assert.ok(s.enemies.list.some(e=>e.kind==='spitter'));});
 check('Timber stone and both reinforced walls block traveling spit',s=>{for(let type of ['wall','stonewall','reinforcedwall','reinforcedstone']){locate(s,1400,1000);let o=s.worldMap.addStructure(type,1250,1000);let before=s.player.health,blocked=s.ranged.blocked;s.ranged.fire({x:1100,y:1000});for(let i=0;i<50;i++)s.ranged.update(.05);assert.equal(s.player.health,before);assert.equal(s.ranged.blocked,blocked+1);o.sprite.destroy();s.worldMap.structures=s.worldMap.structures.filter(v=>v!==o);}});
 check('Spitters telegraph before firing; dash dodges projectile damage',s=>{locate(s,1900,1700);s.daynight.isNight=true;let e=s.ranged.make(s.enemies.spawn(1800,1700));e.spitClock=0;s.ranged.update(.2);assert.ok(e.windup>0);assert.equal(s.ranged.fired,0);s.ranged.update(.5);assert.equal(s.ranged.fired,1);clear(s);s.ranged.shots=[];s.awakening.sync();assert.ok(s.awakening.dash());let hp=s.player.health;s.ranged.fire({x:1890,y:1700});s.ranged.update(.02);assert.equal(s.player.health,hp);s.player.hurt=0;s.ranged.fire({x:1890,y:1700});s.ranged.update(.02);assert.equal(s.player.health,hp-8);});
