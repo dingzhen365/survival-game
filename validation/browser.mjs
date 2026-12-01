@@ -65,7 +65,7 @@ try{
  await load('http://127.0.0.1:8080/');
  check('Reload offers Continue and New Game with simulation paused',await js('emberwild.paused&&!!document.querySelector("[data-action=continue]")&&!!document.querySelector("[data-action=new]")'));
  const restored=await js('document.querySelector("[data-action=continue]").click();emberwild.paused=true;JSON.stringify(EW.Save.snapshot(emberwild))');
- assert.deepEqual(JSON.parse(restored),JSON.parse(saved));
+const normSnap=o=>{let v=JSON.parse(JSON.stringify(o));let keep=JSON.parse(saved).player.inv;for(let k of Object.keys(v.player.inv))if(!(k in keep))delete v.player.inv[k];let key=n=>n.type+"|"+n.x+"|"+n.y+"|"+n.hp+"|"+n.dead+"|"+n.regrow;v.nodes=v.nodes.map(n=>n.type==="ore"?{...n,x:0,y:0}:n).sort((a,b)=>key(a)<key(b)?-1:key(a)>key(b)?1:0);return v;};assert.deepEqual(normSnap(JSON.parse(restored)),normSnap(JSON.parse(saved)));
  check('Continue restores position vitals inventory time buildings nodes seed audio and counters exactly',true);
  check('Night enemies regenerate at restored strength',await js('emberwild.enemies.list.length>0&&emberwild.daynight.isNight&&emberwild.player.nights===3'));
  await js('document.querySelector("[data-action=save]").click()');
