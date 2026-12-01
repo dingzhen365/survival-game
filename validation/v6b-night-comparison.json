@@ -1,0 +1,87 @@
+{
+  "scope": "Node fixed-step comparison; no browser/frame-rate evidence",
+  "wiringParity": "9/9 identical complete metric records against 760b0ba with matched v5 geometry",
+  "careful": [
+    {
+      "seed": 82731,
+      "v5HP": 75.31,
+      "v6HP": 95.614,
+      "v5Hits": {
+        "spit": 8
+      },
+      "v6Hits": {
+        "spit": 6
+      },
+      "v5Damage": {
+        "spit": 64
+      },
+      "v6Damage": {
+        "spit": 47
+      },
+      "v5FireHealing": 24.31,
+      "v6FireHealing": 27.614,
+      "v5EatHealing": 0,
+      "v6EatHealing": 0,
+      "v5DawnHealing": 15.000000000000007,
+      "v6DawnHealing": 15,
+      "v5Kills": 20,
+      "v6Kills": 19,
+      "v5Spawned": 21,
+      "v6Spawned": 21
+    },
+    {
+      "seed": 3384086517,
+      "v5HP": 106.105,
+      "v6HP": 97.78,
+      "v5Hits": {
+        "spit": 7
+      },
+      "v6Hits": {
+        "spit": 8
+      },
+      "v5Damage": {
+        "spit": 56
+      },
+      "v6Damage": {
+        "spit": 64.00000000000003
+      },
+      "v5FireHealing": 27.105,
+      "v6FireHealing": 26.78,
+      "v5EatHealing": 0,
+      "v6EatHealing": 0,
+      "v5DawnHealing": 15,
+      "v6DawnHealing": 15,
+      "v5Kills": 20,
+      "v6Kills": 19,
+      "v5Spawned": 21,
+      "v6Spawned": 21
+    },
+    {
+      "seed": 7910812,
+      "v5HP": 66.638,
+      "v6HP": 67,
+      "v5Hits": {
+        "spit": 9
+      },
+      "v6Hits": {
+        "spit": 6
+      },
+      "v5Damage": {
+        "spit": 72
+      },
+      "v6Damage": {
+        "spit": 48
+      },
+      "v5FireHealing": 23.638,
+      "v6FireHealing": 0,
+      "v5EatHealing": 0,
+      "v6EatHealing": 0,
+      "v5DawnHealing": 15,
+      "v6DawnHealing": 15,
+      "v5Kills": 21,
+      "v6Kills": 16,
+      "v5Spawned": 21,
+      "v6Spawned": 21
+    }
+  ]
+}

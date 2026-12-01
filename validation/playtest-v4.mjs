@@ -1,3 +1,4 @@
+import {installCombatProbe} from './v6b-combat-probe.mjs';
 import {cautious,installDawnProbe,cautiousMove,kite,resolveGifts} from './v5-playtest-tools.mjs';
 import {v6Cases} from './v6-playtest-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
@@ -100,6 +101,7 @@ let saved=await js('!!localStorage.getItem("emberwild-save-v1")');
 note(saved,'S key writes save to localStorage','');
 let savedStatus=await js('emberwild.hud.savedStatus||""');
 note(savedStatus.indexOf('SAVED')===0,'save HUD status shows',''+savedStatus);
+await js(installCombatProbe);
 await js('emberwild.daynight.time=99.5');
 await wait(2200);
 let sn=await st();
@@ -147,6 +149,7 @@ for(let i=0;i<24;i++){await wait(250);let state=await st();if(state.choices)awai
 
 let sd=await st();
 const dawn=await js('window.v5Dawn');
+console.log('NIGHT_PROBE '+JSON.stringify(await js('window.v6bCombatProbe()')));
 note(!!dawn,'dawn transition records player HP',JSON.stringify(dawn));
 if(cautious)note(dawn&&dawn.hp>=60&&dawn.deaths===0,'cautious night 1 dawn HP >=60 without knockout',JSON.stringify(dawn));
 else note(dawn&&dawn.hp>0&&dawn.deaths===0,'aggressive night 1 survives without knockout',JSON.stringify(dawn));
