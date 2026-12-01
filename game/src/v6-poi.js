@@ -9,17 +9,13 @@
       this.art=s.add.graphics().setDepth(4);
       this.effects=s.add.graphics().setDepth(8250);
       let r=EW.rng(s.worldMap.seed+6881),count=2+Math.floor(r()*3),kinds=['camp','relic','well','cabin'];
-      for(let i=0;
-      i<count;
-      i++){
+      for(let i=0; i<count; i++){
         let p=EW.V6.point(s,r,180,p=>!this.points.some(b=>EW.distance(p,b)<450));
         this.points.push({
           ...p,kind:kinds[i],used:false
         });
       }
-      for(let i=0;
-      i<3;
-      i++){
+      for(let i=0; i<3; i++){
         let p=EW.V6.point(s,r,200,p=>Math.hypot(p.x-1200,p.y-1120)>650&&!this.points.some(b=>EW.distance(p,b)<180));
         this.spiders.push({
           ...p,hp:3,broken:false,alert:0,clock:0
@@ -70,9 +66,7 @@
       for(let n of this.spiders){
         if(n.broken)continue;
         g.fillStyle(0x403845).fillEllipse(n.x,n.y,90,48);
-        for(let i=0;
-        i<8;
-        i++){
+        for(let i=0; i<8; i++){
           let a=i*Math.PI/4;
           g.lineStyle(1,0xe0d8c5,.85).lineBetween(n.x,n.y-14,n.x+Math.cos(a)*48,n.y-14+Math.sin(a)*34);
         }
@@ -154,9 +148,7 @@
       for(let n of this.spiders)if(!n.broken&&n.alert>0){
         n.alert=Math.max(0,n.alert-dt);
         n.clock-=dt;
-        for(let j=0;
-        j<5;
-        j++){
+        for(let j=0; j<5; j++){
           let a=n.alert*2+j*1.25,x=n.x+Math.cos(a)*55,y=n.y+Math.sin(a)*36;
           g.fillStyle(0x322e3e).fillCircle(x,y,5);
           g.lineStyle(1,0xd9adb3).lineBetween(x-9,y-5,x+9,y+5).lineBetween(x-9,y+5,x+9,y-5);
@@ -178,10 +170,8 @@
     }
     restore(v){
       if(!v)return;
-      this.points.forEach((p,j)=>Object.assign(p,v.points?.[j]||{
-      }));
-      this.spiders.forEach((p,j)=>Object.assign(p,v.spiders?.[j]||{
-      }));
+      this.points.forEach((p,j)=>Object.assign(p,v.points?.[j]||{}));
+      this.spiders.forEach((p,j)=>Object.assign(p,v.spiders?.[j]||{}));
       this.wishes=v.wishes||0;
       this.labels.forEach((l,j)=>{
         let p=[...this.points,...this.spiders][j];

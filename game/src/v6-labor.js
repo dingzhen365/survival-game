@@ -26,8 +26,7 @@
         n.hungry=true;
         return false;
       }
-      let store=chest.storage??={
-      };
+      let store=chest.storage??={};
       let key=['food','cooked','bread','roast','soup','meat'].find(k=>store[k]>0);
       if(!key){
         n.hungry=true;
@@ -67,12 +66,9 @@
           return true;
         }
         s.player.inv.food-=n;
-        EW.V6.add(c.storage??={
-        },'food',n);
+        EW.V6.add(c.storage??={},'food',n);
         s.message('Deposited '+n+' food · workers automatically eat once a day');
-        for(let n of s.npcs.people)this.feed(n);
-        return true;
-      }
+        for(let n of s.npcs.people)this.feed(n); return true; }
       if(this.selected&&s.npcs.people.includes(this.selected)&&['mine','farm','fish','guard'].includes(task)){
         this.selected.task=task;
         this.selected.workTime=0;
@@ -94,9 +90,7 @@
         let w=s.worldMap,lakes=[...(w.lakes||[]),{
           x:665*w.scale,y:700*w.scale,rx:140*w.scale,ry:140*w.scale
         }],spots=[];
-        for(let l of lakes)for(let j=0;
-        j<16;
-        j++){
+        for(let l of lakes)for(let j=0; j<16; j++){
           let a=j*Math.PI/8,q={
             x:l.x+Math.cos(a)*(l.rx+28),y:l.y+Math.sin(a)*(l.ry+28)
           };
@@ -137,8 +131,7 @@
       n.workTime-=duration;
       let chest=s.kitchen.chest;
       if(!chest)return;
-      let store=chest.storage??={
-      };
+      let store=chest.storage??={};
       n.actions++;
       if(n.task==='mine'){
         EW.V6.add(store,t.type,2);

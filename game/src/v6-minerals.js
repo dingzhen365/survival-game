@@ -69,14 +69,11 @@
   EW.Minerals=class{
     constructor(s){
       this.s=s;
-      this.enchants={
-      };
+      this.enchants={};
       this.strikes=0;
       this.activeId=null;
       let r=EW.rng(s.worldMap.seed+6117);
-      for(let kind of ['crystal','coal'])for(let j=0;
-      j<(kind==='crystal'?8:16);
-      j++){
+      for(let kind of ['crystal','coal'])for(let j=0; j<(kind==='crystal'?8:16); j++){
         let p=EW.V6.point(s,r,140,p=>!s.town||Math.abs(p.x-s.town.x)>300||Math.abs(p.y-s.town.y)>230);
         s.worldMap.node(kind,p.x,p.y);
       }
@@ -205,8 +202,7 @@
       };
     }
     restore(v){
-      this.enchants=v?.enchants||{
-      };
+      this.enchants=v?.enchants||{};
       this.strikes=v?.strikes||0;
       for(let p of v?.furnaces||[]){
         let o=this.s.worldMap.structures.find(o=>o.type==='furnace'&&o.x===p.x&&o.y===p.y);

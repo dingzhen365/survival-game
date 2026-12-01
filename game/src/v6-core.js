@@ -10,14 +10,10 @@
         s.message('Need '+Object.entries(cost).map(([k,n])=>n+' '+k).join(' + '));
         return false;
       }
-      for(let[k,n]of Object.entries(cost))s.player.inv[k]-=n;
-      return true;
-    },
+      for(let[k,n]of Object.entries(cost))s.player.inv[k]-=n; return true; },
     point(s,rng,margin=120,extra=()=>true){
       let w=s.worldMap;
-      for(let j=0;
-      j<1500;
-      j++){
+      for(let j=0; j<1500; j++){
         let p={
           x:margin+rng()*(w.width-2*margin),y:margin+rng()*(w.height-2*margin)
         };
@@ -37,13 +33,9 @@
       const add=(o,r)=>{
         if(o&&EW.distance(o,p)<r)all.push(o);
       };
-      for(let o of s.worldMap.nodes)if(!o.dead)add(o,88);
-      for(let o of s.worldMap.structures)if(o.type!=='furnace')add(o,o.type==='beacon'?92:77);
-      for(let o of s.farming.plots)add(o,65);
+      for(let o of s.worldMap.nodes)if(!o.dead)add(o,88); for(let o of s.worldMap.structures)if(o.type!=='furnace')add(o,o.type==='beacon'?92:77); for(let o of s.farming.plots)add(o,65);
       add(s.npcs.visitor,75);
-      for(let o of s.pets.animals)if(!o.dead&&!o.tamed)add(o,65);
-      for(let o of s.garden?.spots||[])if(o.day!==s.daynight.day&&(!EW.Crops[o.crop].night||s.daynight.isNight))add(o,60);
-      for(let o of s.territories?.nests||[])if(!o.broken)add(o,65);
+      for(let o of s.pets.animals)if(!o.dead&&!o.tamed)add(o,65); for(let o of s.garden?.spots||[])if(o.day!==s.daynight.day&&(!EW.Crops[o.crop].night||s.daynight.isNight))add(o,60); for(let o of s.territories?.nests||[])if(!o.broken)add(o,65);
       let e=s.enemies.nearest(p,100);
       add(e,100);
       return all.sort((a,b)=>EW.distance(a,p)-EW.distance(b,p))[0];
@@ -106,9 +98,7 @@
         EW.V6.close(s);
         return;
       }
-      for(let k of EW.V6.systems)if(s[k]?.action?.(id))break;
-      s.hud.render(true);
-    });
+      for(let k of EW.V6.systems)if(s[k]?.action?.(id))break; s.hud.render(true); });
     const journal=()=>{
       if(EW.V6.active(s))EW.V6.panel(s,'Field journal · 野外手册',EW.V6.systems.map(k=>s[k]?.journal?.()||'').join(''),{
         x:s.player.x,y:s.player.y
@@ -145,16 +135,19 @@
   const update=EW.updateV3;
   EW.updateV3=function(s,dt){
     update(s,dt);
-    for(let k of EW.V6.systems)s[k]?.update?.(dt);
-    if(s.v6?.menu?.at&&EW.distance(s.player,s.v6.menu.at)>150)EW.V6.close(s);
-  };
+    for(let k of EW.V6.systems)s[k]?.update?.(dt); if(s.v6?.menu?.at&&EW.distance(s.player,s.v6.menu.at)>150)EW.V6.close(s); };
   const gift=EW.waitForGift;
   EW.waitForGift=function(s,delta){
     let before=s.daynight?.time;
     gift(s,delta);
     if(EW.V6.active(s)||s.pendingSave||s.ended||s.daynight.isNight||s.hud.help||s.curses.pending)return;
     let dt=s.daynight.time-before;
-    if(dt>0&&dt<1)for(let k of EW.V6.systems)s[k]?.update?.(dt);
+    if(dt>0&&dt<1){
+      // Only daytime services advance here: combat remains held by the gift.
+      s.npcs.update(dt);
+      s.kitchen.update(dt);
+      for(let k of EW.V6.systems)s[k]?.update?.(dt);
+    }
   };
   const render=EW.HUD.prototype.render;
   EW.HUD.prototype.render=function(force){
@@ -171,15 +164,11 @@
   const snap=EW.Save.snapshot.bind(EW.Save);
   EW.Save.snapshot=function(s){
     let v=snap(s);
-    for(let k of EW.V6.systems)if(s[k]?.snapshot)v.v6[k]=s[k].snapshot();
-    return v;
-  };
+    for(let k of EW.V6.systems)if(s[k]?.snapshot)v.v6[k]=s[k].snapshot(); return v; };
   const restore=EW.Save.restore.bind(EW.Save);
   EW.Save.restore=function(s){
     let v=s.pendingSave?.v6;
     restore(s);
-    for(let k of EW.V6.items)s.player.inv[k]??=0;
-    for(let k of EW.V6.systems)s[k]?.restore?.(v?.[k]);
-    s.hud.render(true);
+    for(let k of EW.V6.items)s.player.inv[k]??=0; for(let k of EW.V6.systems)s[k]?.restore?.(v?.[k]); s.hud.render(true);
   };
 })();

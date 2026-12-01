@@ -31,9 +31,7 @@
       this.art=s.add.graphics().setDepth(6);
       this.sky=s.add.graphics().setDepth(8300);
       let r=EW.rng(s.worldMap.seed+7123);
-      for(let[k,count]of [['apple',15],['grass',45],['flower',28],['mushroom',18]])for(let j=0;
-      j<count;
-      j++){
+      for(let[k,count]of [['apple',15],['grass',45],['flower',28],['mushroom',18]])for(let j=0; j<count; j++){
         let p=EW.V6.point(s,r,100,p=>this.open(p));
         let art=s.add.graphics().setDepth(p.y);
         let label=k==='apple'?s.add.text(p.x,p.y-100,'APPLE TREE',{
@@ -43,9 +41,7 @@
           ...p,kind:k,day:0,art,label
         });
       }
-      for(let j=0;
-      j<17;
-      j++){
+      for(let j=0; j<17; j++){
         let p=EW.V6.point(s,r,120),kind=j===0?'gold':j%3===0?'crow':'sparrow';
         this.birds.push({
           ...p,homeX:p.x,homeY:p.y,kind,phase:r()*6.28
@@ -57,12 +53,8 @@
       let w=s.worldMap,lakes=[...(w.lakes||[]),{
         x:665*w.scale,y:700*w.scale,rx:140*w.scale,ry:140*w.scale
       }];
-      for(let l of lakes)for(let j=0;
-      j<3;
-      j++){
-        for(let i=0;
-        i<20;
-        i++){
+      for(let l of lakes)for(let j=0; j<3; j++){
+        for(let i=0; i<20; i++){
           let a=r()*6.28,p={
             x:l.x+Math.cos(a)*(l.rx+26),y:l.y+Math.sin(a)*(l.ry+26)
           };
@@ -104,15 +96,11 @@
           continue;
         }
         if(p.kind==='grass'){
-          for(let j=-2;
-          j<=2;
-          j++)g.lineStyle(3,j%2?0x95af66:0x6a9b54).lineBetween(p.x+j*4,p.y,p.x+j*7,p.y-15-Math.abs(j)*3);
+          for(let j=-2; j<=2; j++)g.lineStyle(3,j%2?0x95af66:0x6a9b54).lineBetween(p.x+j*4,p.y,p.x+j*7,p.y-15-Math.abs(j)*3);
         }
         if(p.kind==='flower'){
           g.fillStyle(0x50824c).fillRect(p.x-2,p.y-19,3,20);
-          for(let j=0;
-          j<5;
-          j++){
+          for(let j=0; j<5; j++){
             let a=j*1.256;
             g.fillStyle((Math.floor(p.x)%2)?0xe7b5ca:0xf2d6a0).fillCircle(p.x+Math.cos(a)*7,p.y-20+Math.sin(a)*6,5);
           }

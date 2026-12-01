@@ -3,9 +3,7 @@
   // Independent RNG stream: water layout never changes the old terrain stream.
   EW.lakeLayout=function(seed,w,h){
     let r=EW.rng(seed+606),a=[],count=2+Math.floor(r()*2);
-    for(let j=0;
-    j<500&&a.length<count;
-    j++){
+    for(let j=0; j<500&&a.length<count; j++){
       let rx=115+r()*65,ry=85+r()*55,x=240+r()*(w-480),y=260+r()*(h-520);
       if(Math.hypot(x-1200,y-1120)<520||Math.abs(x-(1580*w/2560+Math.sin(y/(230*w/2560))*95*w/2560))<rx+190||Math.hypot(x-665*w/2560,y-700*w/2560)<rx+250||a.some(b=>Math.hypot(x-b.x,y-b.y)<rx+b.rx+170)||x<950&&y>h-950)continue;
       a.push({
@@ -23,9 +21,7 @@
       g.fillStyle(0x92a476).fillEllipse(l.x,l.y,l.rx*2+24,l.ry*2+24);
       g.fillStyle(0x285c70).fillEllipse(l.x,l.y,l.rx*2,l.ry*2);
       g.fillStyle(0x3c8e98).fillEllipse(l.x-8,l.y-8,l.rx*1.75,l.ry*1.7);
-      for(let i=0;
-      i<6;
-      i++)g.fillStyle(0x98d7c1,.65).fillRect(l.x-l.rx*.55+i*22,l.y+Math.sin(i)*l.ry*.55,24,3);
+      for(let i=0; i<6; i++)g.fillStyle(0x98d7c1,.65).fillRect(l.x-l.rx*.55+i*22,l.y+Math.sin(i)*l.ry*.55,24,3);
       s.add.text(l.x,l.y-12,'MIRROR LAKE',{
         fontSize:'13px',color:'#b7e3d3'
       }).setOrigin(.5).setDepth(-7);
@@ -82,13 +78,9 @@
       let w=this.s.worldMap;
       if(w.water(p.x,p.y))return null;
       let best=null,d=60;
-      for(let i=0;
-      i<24;
-      i++){
+      for(let i=0; i<24; i++){
         let a=i*Math.PI/12;
-        for(let r=12;
-        r<=60;
-        r+=12){
+        for(let r=12; r<=60; r+=12){
           let q={
             x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r
           };
@@ -141,14 +133,12 @@
         return true;
       }
       let loot=EW.fishLoot(EW.rng(s.worldMap.seed+this.attempts*3571));
-      for(let[k,n]of Object.entries(loot.items||{
-      }))EW.V6.add(s.player.inv,k,n);
+      for(let[k,n]of Object.entries(loot.items||{}))EW.V6.add(s.player.inv,k,n);
       s.rogue.coins+=loot.coins||0;
       if(loot.gem)EW.V6.add(s.player.inv,'gem_red');
       this.cast=null;
       s.floatText(s.player.x,s.player.y-70,loot.name,'#a4f2df');
-      s.message('Catch: '+loot.name+' · '+Object.entries(loot.items||{
-      }).map(([k,n])=>'+'+n+' '+k).join(' / ')+(loot.coins?' +10 gold':''));
+      s.message('Catch: '+loot.name+' · '+Object.entries(loot.items||{}).map(([k,n])=>'+'+n+' '+k).join(' / ')+(loot.coins?' +10 gold':''));
       return true;
     }
     journal(){

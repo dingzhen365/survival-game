@@ -4,9 +4,9 @@
     material:{
       name:'材料商人 · Moss & Timber',color:0xb5cf82,stock:{
         wood:{
-          qty:5,price:2
+          qty:5,price:6
         },stone:{
-          qty:5,price:2
+          qty:5,price:6
         },ore:{
           qty:2,price:3
         },parts:{
@@ -31,8 +31,7 @@
         },rodUpgrade:{
           qty:1,price:12
         }
-      },sell:{
-      }
+      },sell:{}
     },
     gem:{
       name:'宝石商人 · The Star Counter',color:0xacbaff,stock:{
@@ -60,8 +59,7 @@
         },petCrow:{
           qty:1,price:25
         }
-      },sell:{
-      }
+      },sell:{}
     }
   };
   EW.Town=class{
@@ -83,9 +81,7 @@
         o.shadow.setVisible(false);
         o.block?.disableBody(true,true);
       }
-      for(let i=-5;
-      i<=5;
-      i++){
+      for(let i=-5; i<=5; i++){
         let x=this.x+i*47;
         g.fillStyle(0xb39a62).fillRect(x,this.y-170,8,35).fillRect(x,this.y+140,8,35);
         g.fillStyle(0x695439).fillRect(x-18,this.y-158,47,7);
