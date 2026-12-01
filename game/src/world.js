@@ -29,7 +29,7 @@ EW.makeTextures=function(s){
  g.destroy();
 };
 EW.World=class{
- constructor(s,seed=82731,structures=null){this.s=s;this.seed=seed>>>0;this.width=EW.mapSize(s).width;this.height=EW.mapSize(s).height;this.scale=this.width/2560;this.nodes=[];this.structures=[];this.rng=EW.rng(seed);s.physics.world.setBounds(0,0,this.width,this.height);this.ground(s);this.obstacles=s.physics.add.staticGroup();
+ constructor(s,seed=82731,structures=null){this.s=s;this.seed=seed>>>0;this.width=(EW.mapSize?.(s)||{width:2560}).width;this.height=(EW.mapSize?.(s)||{height:2240}).height;this.scale=this.width/2560;this.nodes=[];this.structures=[];this.rng=EW.rng(seed);s.physics.world.setBounds(0,0,this.width,this.height);this.ground(s);this.obstacles=s.physics.add.staticGroup();
  // A hand-cleared camp within a seeded, procedural wilderness.
  for(let i=0;i<(this.scale>1?580:260);i++){let x=60+this.rng()*(this.width-120),y=70+this.rng()*(this.height-140);if(this.water(x,y)||Math.hypot(x-1200,y-1120)<240)continue;this.node(i%7===0?'rock':i%9===0?'berry':'tree',x,y);}
  for(const [t,x,y] of [['tree',963,1075],['tree',1045,930],['tree',868,1150],['rock',1340,1210],['rock',1000,1260],['berry',1285,1130],['berry',945,1202],['tree',1408,925],['tree',1020,1380]])this.node(t,x,y);
@@ -45,7 +45,7 @@ EW.World=class{
  for(let y=0;y<this.height;y+=8){let x=this.riverX(y);g.fillStyle(0x87986b).fillRect(x-98,y,196,8);g.fillStyle(0x356d70).fillRect(x-84,y,168,8);g.fillStyle(0x3d8586).fillRect(x-70,y,140,8);if(y%32===0){g.fillStyle(0x74b2a4).fillRect(x-60,y,28,3).fillRect(x+18,y+10,34,2);}}
  g.fillStyle(0x85956b).fillCircle(665*this.scale,700*this.scale,155*this.scale);g.fillStyle(0x346f74).fillCircle(665*this.scale,700*this.scale,140*this.scale);g.fillStyle(0x438b89).fillCircle(659*this.scale,694*this.scale,116*this.scale);
  // stepping-stone crossing
- for(let x=this.riverX(1200)-105;x<this.riverX(1200)+105;x+=30){g.fillStyle(0x344f49).fillRect(x,1194,25,22);g.fillStyle(0xa4a587).fillRect(x,1190,24,19);g.fillStyle(0xc2bc95).fillRect(x+3,1190,15,3);}
+ for(let x=this.scale>1?this.riverX(1200)-105:1450;x<(this.scale>1?this.riverX(1200)+105:1660);x+=30){g.fillStyle(0x344f49).fillRect(x,1194,25,22);g.fillStyle(0xa4a587).fillRect(x,1190,24,19);g.fillStyle(0xc2bc95).fillRect(x+3,1190,15,3);}
  for(let i=0;i<Math.round(330*this.scale*this.scale);i++){let x=this.rng()*this.width,y=this.rng()*this.height;if(this.water(x,y))continue;let c=[0x789756,0xbcc37d,0xd8bb79][i%3];g.fillStyle(c).fillRect(x,y,3,3);if(i%3===0)g.fillStyle(0x2b593f).fillRect(x+1,y+3,1,5);}
  g.fillStyle(0x3d5a41).fillEllipse(1165,1125,280,180);
  for(let i=0;i<40;i++){let a=this.rng()*6.28,r=30+this.rng()*100;g.fillStyle(0x526b46).fillRect(1165+Math.cos(a)*r,1125+Math.sin(a)*r*.65,7,4);}

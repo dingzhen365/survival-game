@@ -2,7 +2,7 @@
 // Storage is local to the current browser and origin, including direct file opening.
 EW.Save={
  key:'emberwild-save-v1',
- valid(v){let num=n=>Number.isFinite(n)&&n>=0,point=o=>o&&num(o.x)&&num(o.y)&&o.x<=EW.mapSize({pendingSave:v}).width&&o.y<=EW.mapSize({pendingSave:v}).height;
+ valid(v){let num=n=>Number.isFinite(n)&&n>=0,point=o=>o&&num(o.x)&&num(o.y)&&o.x<=(EW.mapSize?.({pendingSave:v})||{width:2560}).width&&o.y<=(EW.mapSize?.({pendingSave:v})||{height:2240}).height;
  return v&&v.version===1&&Number.isInteger(v.seed)&&v.seed>=0&&v.seed<=4294967295&&point(v.player)&&['health','hunger','nights','gathered','built'].every(k=>num(v.player[k]))&&v.player.health<=100&&v.player.hunger<=100&&v.player.inv&&['wood','stone','food','ember'].every(k=>num(v.player.inv[k]))&&v.daynight&&['day','time','fuel'].every(k=>num(v.daynight[k]))&&v.daynight.time<160&&v.daynight.fuel<=100&&typeof v.audio==='boolean'&&Array.isArray(v.structures)&&v.structures.length<10000&&v.structures.every(o=>point(o)&&['fire','wall','bench'].includes(o.type))&&Array.isArray(v.nodes)&&v.nodes.length<1000&&v.nodes.every(n=>point(n)&&['tree','rock','berry'].includes(n.type)&&num(n.hp)&&Number.isFinite(n.regrow)&&typeof n.dead==='boolean');
  },
  read(){try{let v=JSON.parse(localStorage.getItem(this.key));return this.valid(v)?v:null;}catch{return null;}},

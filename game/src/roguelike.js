@@ -77,8 +77,8 @@ EW.Roguelike=class {
   let s=this.s,day=s.daynight.day,count=EW.openingWaveCount(s,wave,3+wave*2+(day-1)*2);
   for(let i=0;i<count;i++){
    let angle=(i/count+wave*.17)*Math.PI*2;
-   let x=Phaser.Math.Clamp(s.player.x+Math.cos(angle)*340,60,2500);
-   let y=Phaser.Math.Clamp(s.player.y+Math.sin(angle)*270,60,2180);
+   let x=Phaser.Math.Clamp(s.player.x+Math.cos(angle)*340,60,s.worldMap.width-60);
+   let y=Phaser.Math.Clamp(s.player.y+Math.sin(angle)*270,60,s.worldMap.height-60);
    if(s.worldMap.water(x,y))x-=220;
    let e=s.enemies.spawn(x,y);
    e.kind=day>=3&&i%4===0?'brute':day>=2&&i%2===0?'swift':'shade';

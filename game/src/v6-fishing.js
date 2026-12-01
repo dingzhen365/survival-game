@@ -5,7 +5,7 @@
  const ground=EW.World.prototype.ground;
  EW.World.prototype.ground=function(s){this.lakes=this.width>2560?EW.lakeLayout(this.seed,this.width,this.height):[];ground.call(this,s);let g=s.add.graphics().setDepth(-8);for(let l of this.lakes){g.fillStyle(0x92a476).fillEllipse(l.x,l.y,l.rx*2+24,l.ry*2+24);g.fillStyle(0x285c70).fillEllipse(l.x,l.y,l.rx*2,l.ry*2);g.fillStyle(0x3c8e98).fillEllipse(l.x-8,l.y-8,l.rx*1.75,l.ry*1.7);for(let i=0;i<6;i++)g.fillStyle(0x98d7c1,.65).fillRect(l.x-l.rx*.55+i*22,l.y+Math.sin(i)*l.ry*.55,24,3);s.add.text(l.x,l.y-12,'MIRROR LAKE',{fontSize:'13px',color:'#b7e3d3'}).setOrigin(.5).setDepth(-7);}};
  const water=EW.World.prototype.water;
- EW.World.prototype.water=function(x,y){if(this.lakes?.some(l=>((x-l.x)/l.rx)**2+((y-l.y)/l.ry)**2<1))return true;if(y>=1188&&y<=1220&&Math.abs(x-this.riverX(y))<110)return false;return water.call(this,x,y);};
+ EW.World.prototype.water=function(x,y){if(this.lakes?.some(l=>((x-l.x)/l.rx)**2+((y-l.y)/l.ry)**2<1))return true;if(this.scale>1&&y>=1188&&y<=1220&&Math.abs(x-this.riverX(y))<110)return false;return water.call(this,x,y);};
  EW.fishLoot=function(r){let n=r();if(n<.60)return {name:'River fish',items:{food:4}};if(n<.85)return {name:'Fresh shrimp',items:{food:3}};if(n<.97)return {name:'Turtle',items:{food:8,hide:1}};let special=Math.floor(r()*4);return [{name:'Golden fish',coins:10},{name:'Sunken treasure',items:{crystal:2},gem:true},{name:'Old boot',items:{parts:1}},{name:'Driftwood salvage',items:{wood:2,ore:1}}][special];};
  EW.Fishing=class{
   constructor(s){this.s=s;this.attempts=0;this.cast=null;this.art=s.add.graphics().setDepth(8200);}

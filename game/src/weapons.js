@@ -1,5 +1,6 @@
 'use strict';
 (()=>{
+ EW.Enemies.prototype.weaponHit=function(e,n){return this.hit(e,n);};
  EW.Armory=class{
   static catalog={
    axe:{name:'Stone axe',type:'melee',basic:true,wood:4,stone:4,damage:19,color:0xe0d4ac,awaken:'Your axe arc radius +70 pixels; damage +50%'},
@@ -34,7 +35,7 @@
   }
   update(dt){let s=this.s,p=s.player,g=this.art;g.clear();let haste=1+s.cards.stats.haste;
    for(let [id,level]of Object.entries(this.owned)){let d=EW.Armory.catalog[id];if(!d||d.type==='melee')continue;this.clocks[id]=(this.clocks[id]||0)-dt*haste;if(this.clocks[id]>0)continue;let e=s.enemies.nearest(p,340);if(!e)continue;this.clocks[id]=d.type==='magic'?1.3:.9;let awake=this.awakened.includes(id);
-    if(d.type==='magic'){let ring=s.add.circle(e.x,e.y-10,awake?115:75,d.color,.3).setDepth(8450);s.defenses.shots.push({art:ring,life:.3});let targets=s.enemies.list.filter(t=>t.hp>0&&EW.distance(t,e)<75);if(awake)targets=[e,...s.enemies.list.filter(t=>t!==e&&t.hp>0&&EW.distance(t,e)<180).slice(0,3)];let source=p;for(let t of targets){s.minerals.shoot(source,t,this.power(id),d.color,id);if(awake)source=t;}}
+    if(d.type==='magic'){let ring=s.add.circle(e.x,e.y-10,awake?115:75,d.color,.3).setDepth(8450);s.defenses.shots.push({art:ring,life:.3});let targets=s.enemies.list.filter(t=>t.hp>0&&EW.distance(t,e)<75);if(awake)targets=[e,...s.enemies.list.filter(t=>t!==e&&t.hp>0&&EW.distance(t,e)<180).slice(0,3)];let source=p;for(let t of targets){(s.minerals||s.defenses).shoot(source,t,this.power(id),d.color,id);if(awake)source=t;}}
     else{let a=Math.atan2(e.y-p.y,e.x-p.x),angles=id==='sling'&&awake?[-.2,0,.2]:[0];for(let offset of angles)this.projectiles.push({x:p.x,y:p.y-12,vx:Math.cos(a+offset)*360,vy:Math.sin(a+offset)*360,life:1.3,id,damage:this.power(id),left:awake&&['bow','frost'].includes(id)?4:1,hit:new Set()});}
    }
    for(let q of [...this.projectiles]){let d=EW.Armory.catalog[q.id],awake=this.awakened.includes(q.id);q.life-=dt;

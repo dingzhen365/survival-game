@@ -4,7 +4,7 @@
  EW.Save.valid=function(v){
   if(!valid(v))return false;
   if(!v.v5)return true;
-  let b=v.v5,num=n=>Number.isFinite(n)&&n>=0,int=n=>Number.isInteger(n)&&n>=0,point=p=>p&&num(p.x)&&num(p.y)&&p.x<=EW.mapSize({pendingSave:v}).width&&p.y<=EW.mapSize({pendingSave:v}).height,ids=Object.keys(EW.Crops),pets=Object.keys(EW.Companions),dishes=Object.keys(EW.Dishes),gifts=['damage','haste','speed','health','pickup','armor','ruby','seed','lens',...Object.keys(EW.Armory.catalog).flatMap(id=>['new-'+id,'up-'+id,'awake-'+id]),...['warrior','npc','farmer','turret','range','upkeep','trap','trapRange','wall'].map(id=>'support-'+id)];
+  let b=v.v5,num=n=>Number.isFinite(n)&&n>=0,int=n=>Number.isInteger(n)&&n>=0,point=p=>p&&num(p.x)&&num(p.y)&&p.x<=(EW.mapSize?.({pendingSave:v})||{width:2560}).width&&p.y<=(EW.mapSize?.({pendingSave:v})||{height:2240}).height,ids=Object.keys(EW.Crops),pets=Object.keys(EW.Companions),dishes=Object.keys(EW.Dishes),gifts=['damage','haste','speed','health','pickup','armor','ruby','seed','lens',...Object.keys(EW.Armory.catalog).flatMap(id=>['new-'+id,'up-'+id,'awake-'+id]),...['warrior','npc','farmer','turret','range','upkeep','trap','trapRange','wall'].map(id=>'support-'+id)];
   if(!Object.values(v.player.inv).every(num)||!num(v.v3.rogue.xp)||!int(v.v3.rogue.level))return false;
   if(!Array.isArray(b.gifts)||b.gifts.length>3||![null,'new','swap'].includes(b.injury))return false;
   if(!b.injury&&(!b.gifts.every(id=>gifts.includes(id))||new Set(b.gifts).size!==b.gifts.length))return false;
