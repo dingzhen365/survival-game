@@ -28,17 +28,17 @@
   power(id){let d=EW.Armory.catalog[id],base=d.damage+8*(this.owned[id]-1);return Math.round(base*(1+this.s.cards.stats.damage)*this.s.curses.multiplier('damage')*(id==='axe'&&this.awakened.includes(id)?1.5:1));}
   melee(){let s=this.s,p=s.player,targets=s.enemies.list.filter(e=>e.hp>0);p.swing=.22;p.swingTarget=s.enemies.nearest(p,250);s.audio.play('chop');
    for(let id of Object.keys(this.owned).filter(id=>EW.Armory.catalog[id]?.type==='melee')){let awakened=this.awakened.includes(id),radius=id==='sword'?(awakened?240:100):(awakened?170:100);let target=p.swingTarget,angle=target?Math.atan2(target.y-p.y,target.x-p.x):p.sprite.flipX?Math.PI:0;
-    for(let e of targets){let a=Math.atan2(e.y-p.y,e.x-p.x)-angle;a=Math.atan2(Math.sin(a),Math.cos(a));if(e.hp>0&&EW.distance(p,e)<radius&&Math.abs(a)<1.3)s.enemies.hit(e,this.power(id));}
+    for(let e of targets){let a=Math.atan2(e.y-p.y,e.x-p.x)-angle;a=Math.atan2(Math.sin(a),Math.cos(a));if(e.hp>0&&EW.distance(p,e)<radius&&Math.abs(a)<1.3)s.enemies.weaponHit(e,this.power(id),id);}
     let g=s.add.graphics().setDepth(8450);g.lineStyle(awakened?13:5,EW.Armory.catalog[id].color,.85).beginPath().arc(p.x,p.y-15,radius*.8,angle-1.2,angle+1.2).strokePath();s.defenses.shots.push({art:g,life:awakened?.3:.15});
    }
   }
   update(dt){let s=this.s,p=s.player,g=this.art;g.clear();let haste=1+s.cards.stats.haste;
    for(let [id,level]of Object.entries(this.owned)){let d=EW.Armory.catalog[id];if(!d||d.type==='melee')continue;this.clocks[id]=(this.clocks[id]||0)-dt*haste;if(this.clocks[id]>0)continue;let e=s.enemies.nearest(p,340);if(!e)continue;this.clocks[id]=d.type==='magic'?1.3:.9;let awake=this.awakened.includes(id);
-    if(d.type==='magic'){let ring=s.add.circle(e.x,e.y-10,awake?115:75,d.color,.3).setDepth(8450);s.defenses.shots.push({art:ring,life:.3});let targets=s.enemies.list.filter(t=>t.hp>0&&EW.distance(t,e)<75);if(awake)targets=[e,...s.enemies.list.filter(t=>t!==e&&t.hp>0&&EW.distance(t,e)<180).slice(0,3)];let source=p;for(let t of targets){s.defenses.shoot(source,t,this.power(id),d.color);if(awake)source=t;}}
+    if(d.type==='magic'){let ring=s.add.circle(e.x,e.y-10,awake?115:75,d.color,.3).setDepth(8450);s.defenses.shots.push({art:ring,life:.3});let targets=s.enemies.list.filter(t=>t.hp>0&&EW.distance(t,e)<75);if(awake)targets=[e,...s.enemies.list.filter(t=>t!==e&&t.hp>0&&EW.distance(t,e)<180).slice(0,3)];let source=p;for(let t of targets){s.minerals.shoot(source,t,this.power(id),d.color,id);if(awake)source=t;}}
     else{let a=Math.atan2(e.y-p.y,e.x-p.x),angles=id==='sling'&&awake?[-.2,0,.2]:[0];for(let offset of angles)this.projectiles.push({x:p.x,y:p.y-12,vx:Math.cos(a+offset)*360,vy:Math.sin(a+offset)*360,life:1.3,id,damage:this.power(id),left:awake&&['bow','frost'].includes(id)?4:1,hit:new Set()});}
    }
    for(let q of [...this.projectiles]){let d=EW.Armory.catalog[q.id],awake=this.awakened.includes(q.id);q.life-=dt;
-    for(let step=0;step<3;step++){q.x+=q.vx*dt/3;q.y+=q.vy*dt/3;for(let e of s.enemies.list)if(e.hp>0&&!q.hit.has(e)&&Math.hypot(e.x-q.x,e.y-12-q.y)<24&&q.left>0){q.hit.add(e);q.left--;s.enemies.hit(e,q.damage);if(q.id==='frost'){e.slow=2;e.slowFactor=awake?.6:.8;}}}
+    for(let step=0;step<3;step++){q.x+=q.vx*dt/3;q.y+=q.vy*dt/3;for(let e of s.enemies.list)if(e.hp>0&&!q.hit.has(e)&&Math.hypot(e.x-q.x,e.y-12-q.y)<24&&q.left>0){q.hit.add(e);q.left--;s.enemies.weaponHit(e,q.damage,q.id);if(q.id==='frost'){e.slow=2;e.slowFactor=awake?.6:.8;}}}
     if(q.life<=0||q.left<=0)this.projectiles.splice(this.projectiles.indexOf(q),1);else{g.lineStyle(awake?7:3,d.color,.9).lineBetween(q.x,q.y,q.x-q.vx*(awake?.1:.04),q.y-q.vy*(awake?.1:.04));g.fillStyle(0xffffff).fillCircle(q.x,q.y,awake?5:2);}
    }
    this.awakened.forEach((id,i)=>{let a=s.daynight.time*2+i*2;g.lineStyle(4,EW.Armory.catalog[id].color,.8).strokeCircle(p.x+Math.cos(a)*32,p.y-18+Math.sin(a)*22,9);});
