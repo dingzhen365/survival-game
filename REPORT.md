@@ -212,7 +212,7 @@ Source inspection narrows the four failures but does not replace the required br
 
 Sandbox validation:
 
-- `node --check`: all 30 shipped game JS files (including Phaser) passed; all six new/modified validation JS modules passed.
+- `node --check`: all 30 shipped game JS files (including Phaser) passed; all five new/modified validation JS modules passed.
 - `bash -n validation/run-v5.sh`: passed.
 - `node validation/static.mjs`: passed; game is 1,356,440 bytes, 38 files / 41 entries; existing four 1280x720 screenshots satisfy caps. Existing out dossier matches its repeat output byte-for-byte. This checks the existing output bundle, not a regenerated v5 submission.
 - Browser runners/playtests were deliberately not launched inside the sandbox, as instructed because local serving is blocked by EPERM. No browser, balance, or rendering success is claimed.
