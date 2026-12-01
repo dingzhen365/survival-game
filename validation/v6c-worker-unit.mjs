@@ -5,7 +5,7 @@ import {workerIncomeCase,workerProductionCase} from './v6c-worker-cases.mjs';
 context.location.search='?shot=cover';
 let passed=0;
 for(const seed of [82731,555365197,302183639])for(const [name,code]of [['income',workerIncomeCase],['production',workerProductionCase]]){
- const s=scene(null,seed);s.player.inv.parts=2;context.emberwild=s;
+ const s=scene(null,seed);context.emberwild=s;
  assert.equal(vm.runInContext(code,context),true,name+' seed '+seed);
  assert.equal(s.worldMap.structures.filter(o=>o.type==='chest').length,1,'reuse actual feeding/output chest');
  passed++;console.log('PASS fed worker '+name+' uses home chest at seed '+seed);
