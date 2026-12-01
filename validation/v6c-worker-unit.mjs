@@ -11,6 +11,11 @@ for(const seed of [82731,555365197,302183639])for(const [name,code]of [['income'
  assert.equal(s.worldMap.structures.filter(o=>o.type==='chest').length,1,'reuse actual feeding/output chest');
  passed++;console.log('PASS fed worker '+name+' uses home chest at seed '+seed);
 }
+for(const [name,code]of [['income',workerIncomeCase],['production',workerProductionCase]]){
+ const s=scene(null,82731,true);context.emberwild=s;
+ assert.equal(vm.runInContext(code,context),true,'actual cover entry '+name);passed++;
+ console.log('PASS actual cover entry worker '+name+' fixture');
+}
 for(const [name,code]of v3Cases.filter(([name])=>/Artisan and farmer|Mage area/.test(name))){
  const s=scene();context.emberwild=s;assert.equal(vm.runInContext(code,context),true,name);passed++;console.log('PASS full v6 '+name);
 }

@@ -3,6 +3,13 @@ import {E,scene,locate} from './v6-harness.mjs';
 import {gatherFixture} from './v6c-gather-fixture.mjs';
 const keys={tree:'wood',rock:'stone',berry:'food'};
 let passed=0;
+for(const seed of [15,25]){
+ const s=scene(null,seed),n=s.worldMap.nodes.find(n=>n.type==='tree'&&n.x===963);
+ locate(s,n.x,n.y+28);assert.notEqual(s.worldMap.nearest(s.player),n);
+ for(let i=0;i<3;i++){s.player.cooldown=0;s.player.interact();}
+ assert.equal(n.dead,false);passed++;
+ console.log('PASS original fixed tree fixture harvests a different node at seed '+seed);
+}
 for(const seed of [15,25,36,82731,555365197,302183639,3384086517,7910812]){
  const s=scene(null,seed);s.npcs.arrive();
  for(const type of Object.keys(keys)){
