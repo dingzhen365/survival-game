@@ -33,3 +33,20 @@ export const workerProductionCase=`(${function(){
  console.log('WORKER_PRODUCTION_PROBE '+JSON.stringify(result));
  return p.watered&&c.storage.ore>=2&&!s.rogue.weapons.sword&&s.player.inv.parts===(s.labor?startingParts:2)&&(!s.labor||f.fedDay===s.daynight.day&&a.fedDay===s.daynight.day&&c.storage.food===0);
 }.toString()})()`;
+
+export const workerCycleCase=`(${function(){
+ const s=emberwild,c=s.kitchen.chest,p=s.farming.create(1300,1050),parts=s.player.inv.parts;
+ c.storage??={};c.storage.food=2;
+ const a=s.npcs.create('Artisan',1200,1120,true),f=s.npcs.create('Farmer',p.x,p.y,true);
+ a.task='mine';f.task='farm';
+ const ore=s.worldMap.nodes.find(n=>!n.dead&&n.type==='ore');if(!ore)return false;
+ a.x=ore.x;a.y=ore.y;
+ for(let i=0;i<6;i++)s.npcs.work(a,8);
+ s.npcs.work(f,20);
+ if(!p.planted||!p.watered)return false;
+ s.farming.update(28);
+ if(p.stage!==2)return false;
+ const food=c.storage.food,playerFood=s.player.inv.food;
+ s.npcs.work(f,20);
+ return c.storage.ore>=2&&s.rogue.weapons.sword===undefined&&s.player.inv.parts===parts&&f.actions===2&&c.storage.food===food+3&&s.player.inv.food===playerFood&&!p.planted;
+}.toString()})()`;

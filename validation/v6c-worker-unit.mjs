@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {context,scene} from './v6-harness.mjs';
 import {workerIncomeCase,workerProductionCase} from './v6c-worker-cases.mjs';
+import {v3Cases} from './v3-cases.mjs';
 context.location.search='?shot=cover';
 let passed=0;
 for(const seed of [82731,555365197,302183639])for(const [name,code]of [['income',workerIncomeCase],['production',workerProductionCase]]){
@@ -9,6 +10,9 @@ for(const seed of [82731,555365197,302183639])for(const [name,code]of [['income'
  assert.equal(vm.runInContext(code,context),true,name+' seed '+seed);
  assert.equal(s.worldMap.structures.filter(o=>o.type==='chest').length,1,'reuse actual feeding/output chest');
  passed++;console.log('PASS fed worker '+name+' uses home chest at seed '+seed);
+}
+for(const [name,code]of v3Cases.filter(([name])=>/Artisan and farmer|Mage area/.test(name))){
+ const s=scene();context.emberwild=s;assert.equal(vm.runInContext(code,context),true,name);passed++;console.log('PASS full v6 '+name);
 }
 // Negative controls ensure the fixture changes do not remove the hunger rule.
 for(const task of ['fish','farm','mine']){

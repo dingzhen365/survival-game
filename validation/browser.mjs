@@ -18,6 +18,7 @@ async function key(code,key,type='keyDown'){await call('Input.dispatchKeyEvent',
 const results=[];const check=(name,value)=>{assert.ok(value,name);results.push(name);};
 try{
  await load('http://127.0.0.1:8080/');
+ const initialStructures=await js('JSON.stringify(emberwild.worldMap.structures.map(o=>o.type).sort())');
  check('Phaser 3.90 Arcade + following camera',await js("Phaser.VERSION==='3.90.0'&&!!emberwild.player.sprite.body&&emberwild.cameras.main._follow===emberwild.player.sprite"));
  await js('emberwild.player.sprite.setPosition(1200,1135)');let before=await js('emberwild.player.x');await key('KeyD','d');await wait(220);await key('KeyD','d','keyUp');let after=await js('emberwild.player.x');check('WASD movement advances player',after>before+10);
  check('World contains water and seeded resources',await js('emberwild.worldMap.water(emberwild.worldMap.riverX(1100),1100)&&emberwild.worldMap.nodes.filter(n=>n.type==="tree").length>50&&emberwild.worldMap.nodes.some(n=>n.type==="berry")&&emberwild.worldMap.nodes.some(n=>n.type==="rock")'));
@@ -70,7 +71,7 @@ try{
  await js('document.querySelector("[data-action=save]").click()');
  check('HUD save button writes progress',await js('localStorage.getItem(EW.Save.key)===JSON.stringify(EW.Save.snapshot(emberwild))'));
  await load('http://127.0.0.1:8080/');await js('document.querySelector("[data-action=new]").click()');await wait(200);
- check('New Game clears save and starts fresh',await js('!localStorage.getItem(EW.Save.key)&&!emberwild.pendingSave&&emberwild.player.nights===0&&emberwild.worldMap.structures.length===5'));
+ check('New Game clears save and starts fresh',await js('!localStorage.getItem(EW.Save.key)&&!emberwild.pendingSave&&emberwild.player.nights===0&&JSON.stringify(emberwild.worldMap.structures.map(o=>o.type).sort())==='+JSON.stringify(initialStructures)));
  // Direct file opening is also supported: classic scripts avoid local ES module CORS restrictions.
  await load('file:///data/home/makefun/survival/game/index.html');check('Direct file opening is playable',await js('!!emberwild.worldMap&&!!document.querySelector(".bag")'));
  await js('emberwild.paused=true;emberwild.player.inv.wood=43');await key('KeyS','s');await key('KeyS','s','keyUp');
