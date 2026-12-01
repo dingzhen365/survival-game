@@ -13,7 +13,7 @@
    s.curses?.clear(0);s.armory?.bossDrop(e.boss);this.active=null;this.banner=5;s.audio.play('boss');s.message('BOSS '+e.boss+' DEFEATED · exclusive seal: +8% weapon damage · +48 XP gems · +'+(10*e.boss)+' gold · 1 injury cleared');
   }
   update(dt){let s=this.s,g=this.art;g.clear();this.banner=Math.max(0,this.banner-dt);
-   if(s.daynight.isNight&&s.daynight.time>=150&&s.daynight.day<=3&&!this.defeated.includes(s.daynight.day))this.spawn(s.daynight.day);
+   let tier=[1,2,3].find(t=>!this.defeated.includes(t));if(s.daynight.isNight&&s.daynight.time>=150&&tier)this.spawn(tier);
    let e=this.active;if(!e||e.hp<=0)return;
    e.sprite.setScale(1.5+e.boss*.3);e.timer-=dt;
    if(e.phase==='rest'){e.sprite.setTint([0,0x9ac66e,0xd77c88,0xbc8eff][e.boss]);if(e.timer<=0){e.phase='windup';e.timer=1.1;e.target={x:s.player.x,y:s.player.y};e.pattern=(e.pattern+1)%e.boss;}}
@@ -26,7 +26,7 @@
  };
  const hit=EW.Enemies.prototype.hit;EW.Enemies.prototype.hit=function(e,n){let alive=e.hp>0;hit.call(this,e,n);if(alive&&e.hp<=0&&e.boss)this.s.bosses.killed(e);};
  const update=EW.Enemies.prototype.update;EW.Enemies.prototype.update=function(dt){update.call(this,dt);this.s.bosses?.update(dt);};
- const dawn=EW.DayNight.prototype.update;EW.DayNight.prototype.update=function(dt){let b=this.s.bosses;if(b&&this.isNight&&this.day<=3&&!b.defeated.includes(this.day)&&this.time+dt>=160)this.time=159.9-Math.min(dt,.1);dawn.call(this,dt);};
+ const dawn=EW.DayNight.prototype.update;EW.DayNight.prototype.update=function(dt){let b=this.s.bosses;if(b&&this.isNight&&b.defeated.length<3&&(!b.defeated.includes(this.s.player.nights+1)||b.active?.hp>0)&&this.time+dt>=160)this.time=159.9-Math.min(dt,.1);dawn.call(this,dt);};
  const light=EW.Crafting.prototype.lightBeacon;EW.Crafting.prototype.lightBeacon=function(){if(this.s.bosses&&this.s.bosses.defeated.length<3){this.s.message('Light the beacon after all 3 night Bosses fall · F offers by hand');return;}return light.call(this);};
  const init=EW.initV3;EW.initV3=function(s){init(s);s.bosses=new EW.Bosses(s);};
  const snap=EW.Save.snapshot.bind(EW.Save);EW.Save.snapshot=function(s){let v=snap(s),b=s.bosses,e=b.active;v.v4b.bosses={defeated:[...b.defeated],relics:[...b.relics],active:e&&e.hp>0?{tier:e.boss,hp:e.hp,x:e.x,y:e.y}:null};return v;};
