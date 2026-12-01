@@ -1,8 +1,365 @@
 {
   "status": "failed",
-  "passed": 0,
-  "total": 0,
-  "findings": [],
-  "error": "Local Chromium CDP did not start",
-  "scope": "Browser startup failed; original 38 and new browser checks did not execute"
+  "passed": 56,
+  "total": 67,
+  "findings": [
+    {
+      "name": "loads fresh day 1",
+      "ok": true,
+      "detail": "day 1 time 24.1 inv {\"wood\":18,\"stone\":12,\"food\":6,\"ember\":0}"
+    },
+    {
+      "name": "real-key movement (D)",
+      "ok": true,
+      "detail": "x 1200 -> 1251"
+    },
+    {
+      "name": "E gathers tree (real key)",
+      "ok": true,
+      "detail": "18 -> 23"
+    },
+    {
+      "name": "E gathers rock (real key)",
+      "ok": true,
+      "detail": "12 -> 16"
+    },
+    {
+      "name": "E gathers berry (real key)",
+      "ok": true,
+      "detail": "6 -> 9"
+    },
+    {
+      "name": "real-click builds campfire",
+      "ok": true,
+      "detail": "spot 550,420 structures 5 -> 6 plots 0 -> 0"
+    },
+    {
+      "name": "real-click builds spike trap",
+      "ok": true,
+      "detail": "spot 550,470 structures 6 -> 7 plots 0 -> 0"
+    },
+    {
+      "name": "real-click builds ember turret",
+      "ok": true,
+      "detail": "spot 640,300 structures 7 -> 8 plots 0 -> 0"
+    },
+    {
+      "name": "real-click builds seed plot",
+      "ok": true,
+      "detail": "spot 640,420 structures 8 -> 8 plots 0 -> 1"
+    },
+    {
+      "name": "E sows seed in plot",
+      "ok": true,
+      "detail": "planted true"
+    },
+    {
+      "name": "E waters plot",
+      "ok": false,
+      "detail": "watered false"
+    },
+    {
+      "name": "E feeds rabbit -> tamed pet (<=3 tries)",
+      "ok": true,
+      "detail": "feeds 1 pet true"
+    },
+    {
+      "name": "tamed rabbit follows player",
+      "ok": true,
+      "detail": "dist 40"
+    },
+    {
+      "name": "S key writes save to localStorage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "save HUD status shows",
+      "ok": true,
+      "detail": "SAVED · DAY 1 0:33"
+    },
+    {
+      "name": "nightfall awakens form",
+      "ok": true,
+      "detail": "time 101.7 wave 1 enemies 5"
+    },
+    {
+      "name": "wave 1 spawns",
+      "ok": true,
+      "detail": "enemies 5"
+    },
+    {
+      "name": "Shift dash triggers cooldown",
+      "ok": true,
+      "detail": "cd 2.6"
+    },
+    {
+      "name": "level-up 3-choice -> level 2",
+      "ok": true,
+      "detail": "chose Bark skin"
+    },
+    {
+      "name": "level-up 3-choice -> level 3",
+      "ok": true,
+      "detail": "chose Quick hands"
+    },
+    {
+      "name": "level-up 3-choice -> level 4",
+      "ok": true,
+      "detail": "chose Wood slingshot Lv1"
+    },
+    {
+      "name": "night combat yields kills",
+      "ok": true,
+      "detail": "kills 20 coins 40 level 4 xp 12 hpMin 47.4"
+    },
+    {
+      "name": "night kills mint coins",
+      "ok": true,
+      "detail": "coins 40 earned 40"
+    },
+    {
+      "name": "level-up choice appeared at least once",
+      "ok": true,
+      "detail": "level 4 chose true"
+    },
+    {
+      "name": "v4b · night 1 Boss spawns before dawn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · real SPACE defeats small Boss and opens dawn gate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dawn arrives, night counted",
+      "ok": true,
+      "detail": "nights 1 day 2 summary: DAWN REPORT · 21 kills · +42 gold · LEVEL 4"
+    },
+    {
+      "name": "E recruits wanderer (Artisan)",
+      "ok": false,
+      "detail": "people 0 -> 0 coins 52 -> 52 cost 10"
+    },
+    {
+      "name": "recruit deducts exact cost",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "crops grow in real daylight",
+      "ok": false,
+      "detail": "stage 0 waited 20s"
+    },
+    {
+      "name": "crop reaches stage 2 for harvest",
+      "ok": false,
+      "detail": "stage 0"
+    },
+    {
+      "name": "reload shows start buttons",
+      "ok": true,
+      "detail": "[\"SOUND ON\",\"S · SAVE\",\"?\",\"B · CRAFT\",\"继续游戏 · CONTINUE\",\"新游戏 · NEW GAME\"]"
+    },
+    {
+      "name": "continue resumes saved game",
+      "ok": true,
+      "detail": "clicked true paused false"
+    },
+    {
+      "name": "save restores nights/coins/NPCs",
+      "ok": false,
+      "detail": "nights 0/1 coins 0/52 npcs 0/0"
+    },
+    {
+      "name": "save restores plots",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "no UI overflow / clipping at 1280x720",
+      "ok": true,
+      "detail": "checked 6 els :: "
+    },
+    {
+      "name": "help overlay fits",
+      "ok": true,
+      "detail": "checked 0 :: "
+    },
+    {
+      "name": "crafting panel fits",
+      "ok": true,
+      "detail": "checked 1 :: "
+    },
+    {
+      "name": "v4 · Spitters appear from wave 2; turret range exceeds spitter range",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Wood and stone walls block traveling projectiles before player damage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Wind-up telegraph precedes projectile and dash provides protection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Every new block has durability and slow chewing drops partial parts",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Hammer repair costs 3 wood versus rebuilding a 5-wood wall",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Two reinforced recipes and parts-based turret reconstruction pay exact costs",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Kitchen cooking collection and meal speed buff expire at next phase",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Bed heals once per day; chest deposits withdraws and collects visible gold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Ore mining yields 4 ore and bench exchange pays 3 gold per 2 ore",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Five daytime workers earn at most 10 gold versus 42 from night fighting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Farmer waters crops and Artisan slowly deposits mined ore",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "v4 · Monsters hurt NPCs and cannot destroy more than three items per night",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · V4 saves accept new resources blocks cooking storage and NPC health",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "v4 · real E hammer repair spends 3 wood",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · real 7 switches hammer to axe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · real E starts cooking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · real E collects cooked meal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4 · real E chest gold collection opens storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · real M toggles sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · knockout displays three injury choices and loses 10% gold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · real M works during injury choices",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · real 1 accepts injury and wakes next morning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · at cap real 2 opens old-injury replacement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · real 3 replaces selected old injury at cap",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · real workbench click crafts sling for 6 wood + 2 stone",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "v4b · Boss spawns at night clock 150",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v4b · Boss winds up for at least one second before attack",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zero JS exceptions during full playthrough",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zero external network requests",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "balance": {
+    "nightKills": 0,
+    "nightEarned": 0,
+    "level": 1,
+    "xp": 0,
+    "coins": 0,
+    "wave": 0,
+    "totalNpcCost": 150,
+    "turretUpkeepPerNight": 2,
+    "fuel": 99,
+    "hunger": 87,
+    "hp": 100,
+    "inv": {
+      "wood": 76,
+      "stone": 90,
+      "food": 7,
+      "ember": 0,
+      "parts": 0,
+      "ore": 0,
+      "cooked": 0
+    },
+    "recipes": "{\"fire\":{\"name\":\"Campfire\",\"tex\":\"fire\",\"wood\":8,\"stone\":4,\"desc\":\"Repels shades · restores health\"},\"wall\":{\"name\":\"Timber wall\",\"tex\":\"wall\",\"wood\":5,\"stone\":0,\"desc\":\"Blocks enemies · protect your camp\"},\"bench\":{\"name\":\"Workbench\",\"tex\":\"bench\",\"wood\":12,\"stone\":6,\"desc\":\"Craft ember rations beside it\"},\"plot\":{\"name\":\"Seed plot\",\"tex\":\"plot\",\"wood\":2,\"stone\":0,\"desc\":\"E sow: 1 berry · E water · harvest 3 food\"},\"spikes\":{\"name\":\"Spike trap\",\"tex\":\"spikes\",\"wood\":4,\"stone\":0,\"desc\":\"Damages shades standing on it\"},\"turret\":{\"name\":\"Ember turret\",\"tex\":\"turret\",\"wood\":10,\"stone\":6,\"desc\":\"Auto fire · 2 gold upkeep each night\"},\"floor\":{\"name\":\"Timber floor\",\"tex\":\"floor\",\"wood\":2,\"stone\":0,\"desc\":\"A grid tile for your refuge · 80 durability\"},\"stonewall\":{\"name\":\"Stone wall\",\"tex\":\"stonewall\",\"wood\":2,\"stone\":8,\"desc\":\"Blocks monsters and spit · 200 durability\"},\"reinforcedwall\":{\"name\":\"Braced timber wall\",\"tex\":\"reinforcedwall\",\"wood\":5,\"stone\":0,\"parts\":3,\"station\":true,\"desc\":\"Workbench · 3 parts · 200 durability\"},\"reinforcedstone\":{\"name\":\"Braced stone wall\",\"tex\":\"reinforcedstone\",\"wood\":2,\"stone\":6,\"parts\":4,\"station\":true,\"desc\":\"Workbench · 4 parts · 360 durability\"},\"kitchen\":{\"name\":\"Field kitchen\",\"tex\":\"kitchen\",\"wood\":10,\"stone\":6,\"desc\":\"E cook 1 crop · wait 4s · E take meal\"},\"bed\":{\"name\":\"Camp bed\",\"tex\":\"bed\",\"wood\":8,\"stone\":2,\"desc\":\"E rest · +30 HP once each day\"},\"chest\":{\"name\":\"Supply chest\",\"tex\":\"chest\",\"wood\":8,\"stone\":2,\"desc\":\"E storage / collect worker coins\"}}"
+  }
 }
