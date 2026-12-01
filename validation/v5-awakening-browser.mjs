@@ -19,11 +19,11 @@ async function shot(id,phase) {
 // hit code and DOM card selection. No gameplay method is replaced.
 const prepare=id=>`(()=>{
  const s=emberwild;s.rogue.weapons={${id}:2};s.daynight.isNight=true;
- s.player.sprite.setPosition(1900,1700);s.cameras.main.stopFollow();s.cameras.main.centerOn(2010,1700);
+ s.player.sprite.setPosition(1900,1700).setDepth(1700);s.cameras.main.stopFollow();s.cameras.main.centerOn(2010,1700);
  window.v5Damage=s.armory.power('${id}');
  window.v5Targets=[];
  const offsets=${JSON.stringify({axe:[80,150],sword:[80,210],sling:[280],bow:[100,160,220,280],frost:[100,160,220,280],staff:[100,200,230,260]}[id])};
- for(const dx of offsets){const e=s.enemies.spawn(1900+dx,1700);e.hp=1000;e.maxHp=1000;v5Targets.push(e);}
+ for(const dx of offsets){const e=s.enemies.spawn(1900+dx,1700);e.hp=1000;e.maxHp=1000;e.sprite.setDepth(1700);v5Targets.push(e);}
  window.v5Widths=[];
  const line=s.armory.art.lineStyle.bind(s.armory.art);
  s.armory.art.lineStyle=function(width,...args){v5Widths.push(width);return line(width,...args);};
@@ -48,9 +48,9 @@ try {
   await c.js(`(()=>{let s=emberwild;window.v5Normal={hp:v5Targets.map(e=>e.hp),shots:s.armory.projectiles.length,left:s.armory.projectiles[0]?.left,power:s.armory.power('${id}'),canvas:document.querySelector('canvas').toDataURL()};s.armory.projectiles=[];s.armory.clocks={};for(const e of v5Targets){e.hp=1000;e.hit=0;e.sprite.clearTint();}s.player.cooldown=0;const rng=s.cards.rng;s.cards.rng=()=>.999999;try{s.rogue.xp=s.rogue.needed;s.rogue.offer();}finally{s.cards.rng=rng;}})()`);
   await check(id+' Lv3 draws visible epic AWAKEN card',`(()=>{const s=emberwild,i=s.rogue.choices.findIndex(c=>c.id==='awake-${id}'),b=document.querySelector('[data-upgrade="'+i+'"]');window.v5Card=i;return i>=0&&s.rogue.choices[i].rarity==='epic'&&b?.dataset.rarity==='epic'&&b.textContent.includes('AWAKEN')&&b.getBoundingClientRect().width>100;})()`);
   await shot(id,'card');
-  // Exercise the pointer path through the actual upgrade button.
-  const point=await c.js('(()=>{const r=document.querySelector(`[data-upgrade="${v5Card}"]`).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
-  for(const type of ['mousePressed','mouseReleased'])await c.call('Input.dispatchMouseEvent',{type,...point,button:'left',clickCount:1});
+  // Use the supported real keyboard path; capture frames rebuild card DOM.
+  const index=await c.js('v5Card');
+  await c.press('Digit'+(index+1),String(index+1));
   await check(id+' selecting card applies awakening and resumes',`emberwild.armory.awakened.includes('${id}')&&!emberwild.paused&&!emberwild.rogue.choices.length&&!emberwild.armory.cards().some(c=>c.id==='awake-${id}')`);
   await fire(id);
   if(id==='axe') await check('axe increases damage by 50% and hits at 150px','v5Targets[1].hp===1000-emberwild.armory.power("axe")&&emberwild.armory.power("axe")===Math.round(v5Normal.power*1.5)&&v5Normal.hp[1]===1000');

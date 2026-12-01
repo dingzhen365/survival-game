@@ -20,7 +20,7 @@ try {
   await c.wait(600);await record('Continue after 600ms');
   for(let n=0;n<12 && await c.js('emberwild.rogue.choices.length');n++) await c.press('Digit1','1');
   await c.wait(500);await record('after selecting all gifts');
-  console.log('DAWN_HP '+dawn.hp);
+  console.log('FIXTURE_DAWN_HP '+dawn.hp);
   if(c.errors.length)throw Error('Browser exceptions: '+JSON.stringify(c.errors));
 } finally {
   writeFileSync('validation/diag-v5-pause-results.json',JSON.stringify({observations,errors:c.errors},null,2)+'\n');

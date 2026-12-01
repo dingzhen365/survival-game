@@ -1,6 +1,11 @@
 // Shared, local-only CDP transport for the v5 diagnostic and browser checks.
 export async function connect() {
-  const tabs = await (await fetch('http://127.0.0.1:9222/json')).json();
+  let tabs;
+  for(let attempt=0;attempt<60;attempt++) {
+    try {tabs=await (await fetch('http://127.0.0.1:9222/json')).json();if(tabs.some(tab=>tab.type==='page'))break;} catch {}
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  if(!tabs?.some(tab=>tab.type==='page'))throw Error('Local CDP browser did not start');
   const socket = new WebSocket(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
   await new Promise(resolve => socket.addEventListener('open', resolve, {once:true}));
   let sequence = 0;

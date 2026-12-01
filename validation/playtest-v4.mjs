@@ -1,8 +1,9 @@
 import {cautious,installDawnProbe,cautiousMove,kite,resolveGifts} from './v5-playtest-tools.mjs';
 import {v4Cases} from './v4-cases.mjs';
 import {writeFileSync,mkdirSync} from 'node:fs';
+const resultPath=process.env.PLAYTEST_MODE?'validation/playtest-v5-'+(cautious?'cautious':'aggressive')+'-results.json':'validation/playtest-v4-results.json';
 mkdirSync('validation/playtest-shots',{recursive:true});
-process.on('uncaughtException',error=>{writeFileSync('validation/playtest-v4-results.json',JSON.stringify({status:'failed',passed:0,total:0,findings:[],error:String(error.message),scope:'Browser startup failed; original 38 and new browser checks did not execute'},null,2)+'\n');console.error(error);process.exit(1);});
+process.on('uncaughtException',error=>{writeFileSync(resultPath,JSON.stringify({status:'failed',passed:0,total:0,findings:[],error:String(error.message),scope:'Browser startup failed; original 38 and new browser checks did not execute'},null,2)+'\n');console.error(error);process.exit(1);});
 let pages;
 for(let attempt=0;attempt<50;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}
 if(!pages)throw Error('Local Chromium CDP did not start');
@@ -155,6 +156,7 @@ else{
   if(!earnedOk)note(false,'night-1 earnings cover first recruit ('+before.cost+'g)','earned only '+before.coins+'g');
 }
 let sj=await st();
+console.log('V5_DAYLIGHT_STATE '+JSON.stringify(sj));
 let plot=sj.plots[0];
 if(!plot){note(false,'seed plot exists for growth test','none');}
 else if(plot.stage===2){note(true,'crop reached stage 2 during day-1 daylight','real growth');}
@@ -175,6 +177,8 @@ if(s2.plots[0]&&s2.plots[0].stage===2){
 }else note(false,'crop reaches stage 2 for harvest','stage '+((s2.plots[0]||{}).stage));
 await keyPress('KeyS','s');await wait(400);
 let beforeReload=await st();
+console.log('V5_BEFORE_RELOAD '+JSON.stringify(beforeReload));
+console.log('V5_SAVED_STATE '+await js('localStorage.getItem(EW.Save.key)'));
 await load('http://127.0.0.1:8080/');
 await wait(500);
 let btns=await js('JSON.stringify([...document.querySelectorAll("button")].map(b=>b.textContent.trim().slice(0,30)))');
@@ -182,6 +186,7 @@ note(true,'reload shows start buttons',btns);
 let clicked=await js('(()=>{let b=[...document.querySelectorAll("button")].find(b=>/继续|Continue/i.test(b.textContent));if(!b)return false;b.click();return true;})()');
 await wait(600);
 let sr=await st();
+console.log('V5_AFTER_CONTINUE '+JSON.stringify(sr));
 note(clicked&&!sr.paused,'continue resumes saved game','clicked '+clicked+' paused '+sr.paused);
 note(sr.nights===beforeReload.nights&&sr.coins===beforeReload.coins&&sr.npcs===beforeReload.npcs,'save restores nights/coins/NPCs','nights '+sr.nights+'/'+beforeReload.nights+' coins '+sr.coins+'/'+beforeReload.coins+' npcs '+sr.npcs+'/'+beforeReload.npcs);
 note(JSON.stringify(sr.plots)===JSON.stringify(beforeReload.plots),'save restores plots','');
@@ -249,6 +254,6 @@ let external=requests.filter(u=>u.indexOf('http://127.0.0.1:8080')!==0&&u!=='abo
 note(errors.length===0,'zero JS exceptions during full playthrough',errors.length?JSON.stringify(errors).slice(0,300):'');
 note(external.length===0,'zero external network requests',external.join(','));
 let passed=findings.filter(f=>f.ok).length;
-writeFileSync('validation/playtest-v4-results.json',JSON.stringify({status:passed===findings.length?'passed':'failed',passed:passed,total:findings.length,findings:findings,balance:bal,mode:cautious?'cautious':'aggressive'},null,2)+'\n');
+writeFileSync(resultPath,JSON.stringify({status:passed===findings.length?'passed':'failed',passed:passed,total:findings.length,findings:findings,balance:bal,mode:cautious?'cautious':'aggressive'},null,2)+'\n');
 console.log('PLAYTEST '+passed+'/'+findings.length+' passed');
 process.exit(passed===findings.length?0:1);
