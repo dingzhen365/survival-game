@@ -26,7 +26,8 @@
  if(!s.repair?.hammer){
   let beacon=s.worldMap.structures.find(o=>o.type==='beacon');
   if(EW.distance(this,beacon)<92)return interact.call(this);
-  if(s.kitchen?.interact()||s.npcs?.interact()||s.farming?.interact()||s.defenses?.upgrade()){this.cooldown=.35;return;}
+  if(s.kitchen?.interact()){this.cooldown=.35;return;}
+  if(s.npcs?.interact()||s.farming?.interact()||s.defenses?.upgrade()){this.cooldown=.25;return;}
  }
  let ore=this.s.worldMap.nearest(this,65);if(!this.s.repair?.hammer&&ore?.type==='ore'&&!this.s.enemies.nearest(this,80)){this.s.worldMap.gather(ore);this.cooldown=.34;return;}interact.call(this);};
  const init=EW.initV3;EW.initV3=function(s){init(s);s.mining=new EW.Mining(s);s.player.inv.ore??=0;let rng=EW.rng(s.worldMap.seed+401);for(let i=0;i<26;i++){let x=180+rng()*2150,y=160+rng()*1850;if(!s.worldMap.water(x,y)&&!s.worldMap.nodes.some(o=>EW.distance(o,{x,y})<65)&&!s.worldMap.structures.some(o=>EW.distance(o,{x,y})<110))s.worldMap.node('ore',x,y);}s.worldMap.node('ore',1380,1030);};

@@ -59,7 +59,7 @@ check('S overwrites old save during level-up choices and restores latest nights 
   let s=scene(null,true),key=()=>{for(let fn of s.callbacks)fn({code:'KeyS',repeat:false});};
   key();assert.equal(writes,1);assert.equal(JSON.parse(value).player.nights,0);
   s.player.nights=1;s.rogue.coins=37;s.daynight.time=125;s.daynight.isNight=true;
-  s.rogue.offer();assert.equal(s.rogue.choices.length,3);
+  s.rogue.xp=s.rogue.needed;s.rogue.offer();assert.equal(s.rogue.choices.length,3);
   key();assert.equal(writes,2);assert.equal(s.rogue.choices.length,3);
   let saved=E.Save.read();assert.ok(saved);assert.equal(saved.player.nights,1);assert.equal(saved.v3.rogue.coins,37);
   let fresh=scene(saved);E.Save.restore(fresh);assert.equal(fresh.player.nights,1);assert.equal(fresh.rogue.coins,37);assert.equal(fresh.daynight.time,125);
