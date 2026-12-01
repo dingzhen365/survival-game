@@ -231,3 +231,9 @@ Required external continuation (no game files have changed, so diagnosis still t
 - Included external agent's validation/v5-cdp.mjs cold-start wait fix (300 × 100ms).
 - Sandbox: node --check on changed JS, v5-continuity-unit.mjs and node validation/static.mjs passed (1,358,695 game bytes). Static output/dossier determinism checks cover existing build artifacts; refresh packaged artifacts externally after final source changes.
 - External next: rerun bash validation/run-v5.sh diag and aggressive to confirm four failures resolved in real browser. No browser success is claimed here. Next implementation: six crops and seed sources, then four companion species, then wolf territory.
+
+## v5 continuation · checkpoint 2: six crops
+- Added v5-crops.js with berry/carrot/wheat/pumpkin/mushroom/pepper, distinct plot shapes and colors, 14/20/25/35/10/20 seconds per stage, individual yields and returned seed. Mushrooms grow only at night; other crops only by day. Legacy fields default to berries.
+- C cycles selected seed; E sows/waters/harvests. Twelve visible wild gathering patches give two seeds once per day; mushroom spores only appear at night. E near a recruited Farmer trades 2 gold for 2 selected seeds. Seed inventories, field species and gathering depletion survive saves.
+- Sandbox: continuity unit check, six-crop ecology unit check, syntax and static checks passed. New validation files require explicit force-add because validation/ is ignored; no log/JSON artifacts staged.
+- Next: four pet roles / two companion cap, then wolf territory. Ingredient cooking remains pending.
