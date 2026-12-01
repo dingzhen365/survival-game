@@ -1,14 +1,12 @@
 import {probeWater} from './v6b-water-probe.mjs';
+import {stablePointer} from './v6c-pointer.mjs';
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {connect} from './v5-cdp.mjs';
 const c=await connect(),checks=[];
 async function check(name,code){assert.ok(await c.js(code),name);checks.push(name);console.log('PASS '+name);}
 async function pointer(selector){
- const point=await c.js(`(()=>{let b=document.querySelector(${JSON.stringify(selector)});if(!b)return null;b.scrollIntoView({block:'center'});let r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
- assert.ok(point,selector);
- await c.call('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});
- await c.call('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
+ await stablePointer(c,selector);
 }
 async function pressE(){await c.js('emberwild.player.cooldown=0');await c.press('KeyE','e');}
 async function fixture(code){await c.js(`(()=>{const s=emberwild;${code};s.hud.render(true);})()`);}
@@ -68,7 +66,7 @@ try{
  await fixture('s.player.health=40;window.target=s.enemies.spawn(1800,2200);target.hp=100;s.enemies.weaponHit(target,20,"axe");');
  await check('equipped leech changes actual hit and player health','target.hp===80&&emberwild.player.health===42');
  await c.load('?shot=cover');await clean(1800,2200);await fixture(`window.kitchen=s.worldMap.addStructure('kitchen',1800,2200);Object.assign(s.player.inv,{rawWater:1,coal:1});`);
- await probeWater(c,pointer,pressE);await check('water recipe uses coal to cook in two seconds','kitchen.dish==="water"&&kitchen.cook===2&&emberwild.player.inv.rawWater===0&&emberwild.player.inv.coal===0');
+ await probeWater(c,async selector=>{await pointer(selector);assert.equal(await c.js('emberwild.pantry.selected'),'water','Water recipe pointer must select water before E');},pressE);await check('water recipe uses coal to cook in two seconds','kitchen.dish==="water"&&kitchen.cook===2&&emberwild.player.inv.rawWater===0&&emberwild.player.inv.coal===0');
  await fixture('s.kitchen.update(2);');await pressE();await fixture('s.player.hunger=50;s.player.health=50;');await c.press('KeyQ','q');
  await check('real Q drinks boiled water for 25 hunger and five HP','emberwild.player.hunger===75&&emberwild.player.health===55');
  for(let [kind,key,count]of [['apple','food',4],['grass','fiber',2],['flower','petal',2],['mushroom','seed_mushroom',2]]){
