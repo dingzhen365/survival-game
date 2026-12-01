@@ -115,6 +115,16 @@ let sc=await st();
 note(!dead&&sc.kills>0,'night combat yields kills','kills '+sc.kills+' coins '+sc.coins+' level '+sc.level+' xp '+sc.xp+' hpMin '+hpMin);
 note(sc.coins>0,'night kills mint coins','coins '+sc.coins+' earned '+sc.earned);
 note(chose||sc.level>1,'level-up choice appeared at least once','level '+sc.level+' chose '+chose);
+// Boss gate is part of v4b. Use a frozen scene fixture for reproducible real-key
+// attack input, then resume the existing dawn check with normal simulation.
+await js('(()=>{let s=emberwild;s.rogue.choices=[];s.paused=false;s.capture="cover";s.daynight.time=150;s.daynight.isNight=true;s.bosses.update(0);})()');
+note(await js('emberwild.bosses.defeated.includes(1)||emberwild.bosses.active?.boss===1'),'v4b · night 1 Boss spawns before dawn');
+for(let i=0;i<30&&await js('!!emberwild.bosses.active');i++){
+ await js('(()=>{let s=emberwild,e=s.bosses.active;s.player.sprite.setPosition(e.x-45,e.y);s.player.cooldown=0;s.repair.hammer=false;})()');
+ await keyPress('Space',' ');
+}
+note(await js('emberwild.bosses.defeated.includes(1)'),'v4b · real SPACE defeats small Boss and opens dawn gate');
+await js('emberwild.capture=null;emberwild.hitStop=0');
 await js('emberwild.daynight.time=159.9');
 await wait(2500);
 let sd=await st();
@@ -197,6 +207,33 @@ note(await js('emberwild.player.inv.cooked===1'),'v4 · real E collects cooked m
 await js('(()=>{let s=emberwild,c=s.worldMap.addStructure("chest",2100,1700);c.coins=6;s.player.sprite.setPosition(2100,1725);s.player.cooldown=0;})()');
 await keyPress('KeyE','e');
 note(await js('emberwild.rogue.coins===6&&!!document.querySelector(".storage")'),'v4 · real E chest gold collection opens storage');
+
+// v4b input checks: all fixture preparation is explicit; the actions under test
+// travel through CDP keyboard/mouse events. These are pending outside this sandbox.
+await load('http://127.0.0.1:8080/?shot=cover');
+let soundBefore=await js('emberwild.audio.enabled');
+await keyPress('KeyM','m');
+note(await js('emberwild.audio.enabled')!==soundBefore,'v4b · real M toggles sound');
+await js('(()=>{let s=emberwild;s.daynight.isNight=true;s.rogue.coins=100;s.player.health=1;s.player.hurt=0;s.player.damage(1000);s.hud.render(true);})()');
+note(await js('!emberwild.ended&&emberwild.curses.pending==="new"&&emberwild.rogue.coins===90&&document.querySelectorAll("[data-upgrade]").length===3'),'v4b · knockout displays three injury choices and loses 10% gold');
+await keyPress('KeyM','m');
+note(await js('emberwild.audio.enabled')===soundBefore,'v4b · real M works during injury choices');
+await keyPress('Digit1','1');
+note(await js('emberwild.curses.active.length===1&&!emberwild.curses.pending&&!emberwild.daynight.isNight&&!emberwild.ended&&emberwild.player.health===emberwild.rogue.maxHealth'),'v4b · real 1 accepts injury and wakes next morning');
+await js('(()=>{let s=emberwild;s.curses.active=["damage","speed","gold"];s.daynight.isNight=true;s.curses.knockout();s.hud.render(true);})()');
+await keyPress('Digit2','2');
+note(await js('emberwild.curses.pending==="swap"&&emberwild.curses.active.length===3'),'v4b · at cap real 2 opens old-injury replacement');
+await keyPress('Digit3','3');
+note(await js('!emberwild.curses.pending&&emberwild.curses.active.length===3'),'v4b · real 3 replaces selected old injury at cap');
+await load('http://127.0.0.1:8080/?shot=cover');
+await js('(()=>{let s=emberwild;s.daynight.isNight=false;s.player.sprite.setPosition(1100,1015);s.player.inv.wood=100;s.player.inv.stone=100;s.crafting.open=true;s.hud.render(true);})()');
+let weaponButton=await js('(()=>{let b=[...document.querySelectorAll("[data-weapon]")].find(b=>b.dataset.weapon==="craft:sling");b.scrollIntoView({block:"center"});let r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
+await click(weaponButton.x,weaponButton.y);
+note(await js('emberwild.rogue.weapons.sling===1&&emberwild.player.inv.wood===94&&emberwild.player.inv.stone===98'),'v4b · real workbench click crafts sling for 6 wood + 2 stone');
+await js('(()=>{let s=emberwild;s.crafting.open=false;s.daynight.isNight=true;s.daynight.time=150;s.bosses.update(0);s.hud.render(true);})()');
+note(await js('emberwild.bosses.active?.boss===1'),'v4b · Boss spawns at night clock 150');
+await js('emberwild.bosses.active.timer=0;emberwild.bosses.update(.01)');
+note(await js('emberwild.bosses.active.phase==="windup"&&emberwild.bosses.active.timer>=1'),'v4b · Boss winds up for at least one second before attack');
 
 }catch(e){console.log('PLAYTEST ERROR '+e.message);findings.push({name:'playtest completed without exception',ok:false,detail:String(e.message).slice(0,300)});}
 let external=requests.filter(u=>u.indexOf('http://127.0.0.1:8080')!==0&&u!=='about:blank'&&u.indexOf('data:')!==0);

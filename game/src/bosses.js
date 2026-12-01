@@ -5,15 +5,15 @@
   spawn(tier){if(this.active?.hp>0||this.defeated.includes(tier)||tier>3)return;
    let s=this.s,x=Phaser.Math.Clamp(s.player.x+260,70,2490),y=Phaser.Math.Clamp(s.player.y,70,2170);
    if(s.worldMap.water(x,y)){x=s.player.x;y=s.player.y-180;}
-   let e=s.enemies.spawn(x,y);Object.assign(e,{boss:tier,kind:'boss',hp:[0,180,300,460][tier],maxHp:[0,180,300,460][tier],phase:'rest',timer:1.8,pattern:0});this.active=e;
+   let e=s.enemies.spawn(x,y);Object.assign(e,{boss:tier,kind:'boss',hp:[0,180,300,460][tier]*(s.curses?.multiplier('foes')||1),maxHp:[0,180,300,460][tier]*(s.curses?.multiplier('foes')||1),phase:'rest',timer:1.8,pattern:0});this.active=e;
    s.message(['','BRAMBLE GUARDIAN · SMALL BOSS','ASH HERALD · MEDIUM BOSS','THE HOLLOW CROWN · FINAL BOSS'][tier]+' · red marks warn before attacks');return e;
   }
   killed(e){if(this.defeated.includes(e.boss))return;let s=this.s;this.defeated.push(e.boss);this.relics.push('Boss seal '+e.boss);s.cards.stats.damage+=.08;s.rogue.coins+=10*e.boss;
    for(let i=0;i<12;i++){let a=i*Math.PI/6,x=e.x+Math.cos(a)*45,y=e.y+Math.sin(a)*45;this.s.rogue.gems.push({x,y,value:4,sprite:s.add.star(x,y-9,4,4,10,0xffd36b).setDepth(y+2)});}
-   s.curses?.clear(0);s.armory?.bossDrop(e.boss);this.active=null;this.banner=5;s.audio.play('boss');s.message('BOSS '+e.boss+' DEFEATED · exclusive seal: +8% weapon damage · +48 XP gems · +'+(10*e.boss)+' gold · 1 injury cleared');
+   s.curses?.clear(0);s.armory?.bossDrop(e.boss);this.active=null;this.banner=5;s.message('BOSS '+e.boss+' DEFEATED · exclusive seal: +8% weapon damage · +48 XP gems · +'+(10*e.boss)+' gold · 1 injury cleared');
   }
-  update(dt){let s=this.s,g=this.art;g.clear();this.banner=Math.max(0,this.banner-dt);
-   let tier=[1,2,3].find(t=>!this.defeated.includes(t));if(s.daynight.isNight&&s.daynight.time>=150&&tier)this.spawn(tier);
+  update(dt){if(this.s.restoring)return;let s=this.s,g=this.art;g.clear();this.banner=Math.max(0,this.banner-dt);
+   let tier=s.player.nights+1;if(s.daynight.isNight&&s.daynight.time>=150&&tier<=3&&!this.defeated.includes(tier))this.spawn(tier);
    let e=this.active;if(!e||e.hp<=0)return;
    e.sprite.setScale(1.5+e.boss*.3);e.timer-=dt;
    if(e.phase==='rest'){e.sprite.setTint([0,0x9ac66e,0xd77c88,0xbc8eff][e.boss]);if(e.timer<=0){e.phase='windup';e.timer=1.1;e.target={x:s.player.x,y:s.player.y};e.pattern=(e.pattern+1)%e.boss;}}

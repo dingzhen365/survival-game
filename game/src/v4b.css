@@ -4,3 +4,7 @@
 .home button {font:inherit;color:#ffe5b2;background:#203d39;border:1px solid #8ba88a;cursor:pointer;margin:2px;padding:3px}
 .home small {display:block;max-height:172px;overflow:auto}
 .progress small {display:block;max-width:270px;line-height:1.5}
+.gifts b {font-size:10px;line-height:1.7;overflow-wrap:anywhere;min-height:34px;margin-bottom:10px}
+.gifts span,.gifts small {overflow-wrap:anywhere}
+.home button,.home small {pointer-events:auto}
+.progress small {max-width:100%;overflow-wrap:anywhere}
