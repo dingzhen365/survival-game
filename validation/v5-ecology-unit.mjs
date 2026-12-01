@@ -2,7 +2,7 @@ import vm from 'node:vm';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const chain=new Proxy({}, {get:(o,k)=>k==='destroy'?()=>{}:()=>chain});
-const EW={recipes:{plot:{}},rng:()=>()=>.1,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),Player:class{interact(){} attack(){}},Enemies:class{update(){} hit(){}},Curses:class{choose(){}},DayNight:class{update(){}},HUD:class{render(){}},Save:{snapshot:()=>({v5:{}}),restore(){}},initV3(){},makeTextures(){},updateV3(){}};
+const EW={recipes:{plot:{}},rng:()=>()=>.1,distance:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),Player:class{interact(){} attack(){}},Enemies:class{update(){} hit(){}},Curses:class{choose(){}},Kitchen:class{interact(){} update(){}},Armory:class{power(){return 20;}},DayNight:class{update(){}},HUD:class{render(){}},Save:{snapshot:()=>({v5:{}}),restore(){}},initV3(){},makeTextures(){},updateV3(){}};
 const ctx=vm.createContext({EW});
 for(const f of ['farming','pets','v5-crops'])vm.runInContext(fs.readFileSync('game/src/'+f+'.js','utf8'),ctx);
 const s={add:{graphics:()=>chain,text:()=>chain,image:()=>chain},worldMap:{water:()=>false,seed:1},daynight:{day:1,isNight:false},player:{x:0,y:0,inv:{food:5}},message(){},rogue:{coins:10,collect(){}},npcs:{people:[]}};
@@ -34,3 +34,10 @@ Object.assign(s.player,{x:n.x+190,y:n.y});s.territories.update(.1);assert.equal(
 let oldCoins=s.rogue.coins;for(let e of s.territories.units)s.territories.hit(e,100);assert.equal(s.rogue.coins,oldCoins);assert.equal(n.emptyDay,1);s.daynight.day=2;s.territories.update(0);assert.equal(s.territories.units.filter(e=>e.hp>0).length,0);s.daynight.day=3;s.territories.update(0);assert.equal(s.territories.units.filter(e=>e.hp>0).length,1);
 let terr=s.territories.snapshot();s.territories.restore(terr);assert.equal(s.territories.units.filter(e=>e.hp>0).length,1);n=s.territories.nests[0];Object.assign(s.player,{x:n.x,y:n.y});for(let j=0;j<4;j++)s.territories.dismantle();assert.equal(n.broken,true);assert.equal(s.territories.units.length,3);assert.equal(s.player.inv.wood,8);let total=s.territories.units.length;s.daynight.day=8;s.territories.update(13);s.territories.update(1);assert.equal(s.territories.units.length,total);assert.ok(s.territories.units.every(e=>e.hp<=0));
 console.log('PASS wolf warning/attack/leash, no night currency, two-day regeneration, nest save and dismantling alarm/removal');
+
+vm.runInContext(fs.readFileSync('game/src/v5-pantry.js','utf8'),ctx);
+s.repair={nearBench:()=>true,afford:c=>Object.entries(c).every(([k,n])=>(s.player.inv[k]||0)>=n),pay:c=>{for(let[k,n]of Object.entries(c))s.player.inv[k]-=n;}};s.hud={render(){}};s.audio={play(){}};s.cards={stats:{armor:0,damage:0}};s.rogue.maxHealth=100;s.pantry=new EW.Pantry(s);s.player.inv={food:5,wheat:2,mushroom:2,pepper:2,meat:2};
+for(let id of ['meal','bread','soup','roast','meat']){let o={};s.pantry.selected=id;let d=EW.Dishes[id];let before=Object.fromEntries(Object.keys(d.cost).map(k=>[k,s.player.inv[k]]));s.pantry.cook(o);assert.equal(o.cook,4);assert.equal(o.dish,id);for(let[k,n]of Object.entries(d.cost))assert.equal(s.player.inv[k],before[k]-n);o.ready=true;o.cook=0;let count=s.player.inv[d.item]||0;s.pantry.cook(o);assert.equal(s.player.inv[d.item],count+1);}
+s.player.hunger=10;s.player.health=20;s.pantry.eat();assert.equal(s.player.hunger,55);assert.equal(s.pantry.buff.damage,.15);s.pantry.eat();assert.equal(s.pantry.buff.damage,.15);s.player.hunger=10;s.pantry.eat();assert.equal(s.player.hunger,80);assert.equal(s.player.health,40);
+s.player.inv.hide=3;s.player.inv.fang=1;s.player.inv.parts=2;s.pantry.craft('armor');s.pantry.craft('armor');assert.equal(s.cards.stats.armor,1);s.pantry.craft('fang');assert.equal(s.cards.stats.damage,.05);assert.equal(s.player.inv.fang,0);
+console.log('PASS ingredient cooking costs/outputs, meals and strongest nonstacking food buff, hide armor and fang honing');
