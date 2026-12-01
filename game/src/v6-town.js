@@ -71,6 +71,7 @@
       this.merchants=[];
       this.selected=null;
       this.axeLevel=0;
+      this.rodLevel=0;
       let g=s.add.graphics().setDepth(3);
       g.fillStyle(0x9a9164).fillRoundedRect(this.x-260,this.y-170,520,330,24);
       g.fillStyle(0x7b8156).fillRoundedRect(this.x-245,this.y-155,490,300,20);
@@ -153,7 +154,7 @@
         s.message('Buy or craft a rod first');
         return true;
       }
-      if(key==='rodUpgrade'&&s.player.inv.rod>=2){
+      if(key==='rodUpgrade'&&this.rodLevel>=1){
         s.message('Rod already upgraded');
         return true;
       }
@@ -168,7 +169,7 @@
       s.rogue.coins-=p.price;
       if(key==='axeUpgrade')this.axeLevel++;
       else if(key==='hammer')s.repair.owned=true;
-      else if(key==='rodUpgrade')s.player.inv.rod=2;
+      else if(key==='rodUpgrade')this.rodLevel=1;
       else if(['petDog','petCrow'].includes(key)){
         let kind=key==='petDog'?'dog':'crow';
         s.pets.create(s.player.x+25,s.player.y+30,s.pets.animals.length,{
@@ -183,11 +184,12 @@
     }
     snapshot(){
       return {
-        axeLevel:this.axeLevel
+        axeLevel:this.axeLevel,rodLevel:this.rodLevel
       };
     }
     restore(v){
       this.axeLevel=v?.axeLevel||0;
+      this.rodLevel=v?.rodLevel||0;
     }
   };
   const gather=EW.World.prototype.gather;

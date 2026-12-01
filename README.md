@@ -42,3 +42,17 @@ Validation: `node validation/v4-logic.mjs` checks the actual game classes with s
 - Wolf tracks mark optional danger. The inner clearing triggers the pack; retreat beyond the territory to disengage. **E** at the den dismantles it but calls more guards. An empty intact den regains one wolf after two days.
 - Pending level gifts keep daylight and watered crops moving while combat waits. Saves retain the same pending gifts, XP, fields and new ecology state.
 - External verification: `bash validation/run-v5.sh all` runs dawn regression, ecology/browser screenshots, six awakenings, aggressive and cautious playtests. Sandbox checks: `node validation/v4-logic.mjs`, `node validation/v5-continuity-unit.mjs`, `node validation/v5-ecology-unit.mjs`, `node validation/static.mjs`.
+
+### v6 · Mirrorwater & Willow Market
+
+New expeditions roll a random seed and explore **3840 × 3360** at 0.88 camera zoom. Saved expeditions retain their seed and dimensions; pre-v6 saves stay on the original map. The expanded wilderness has 580 generated resource nodes plus the established camp resources, 59 ore nodes, 8 crystal nodes, 16 coal nodes and 2–3 seeded lakes. The old pond moves north to keep the established camp dry.
+
+Press **J** for the field journal. At a workbench, craft a fishing rod for **2 wood + 1 silk**; three marked spider nests provide silk but disturb a biting swarm. At a shore, **E** opens drink/fill/cast choices. After casting, wait for **BITE**, then press **E** again within three seconds. Fill raw water for the kitchen; boiled water restores 25 hunger and 5 HP. Choose flower tea at the kitchen for 10 HP. Coal reduces kitchen cooking from four seconds to two.
+
+Press **E** beside a recruited villager to assign mining, farming, fishing or home guard duty. Workers automatically eat **one item from the supply chest each day**; hungry workers stop and show **饿 / HUNGRY**. A starting supply chest is beside home; deposit food through its normal storage or the journal while nearby. Each production worker deposits at most **2 gold/day** into the chest. Press E at the chest to collect the gold.
+
+The seeded **Willow Market** is near the southwest edge, marked by amber banners. Four traders sell materials, tools, gems and pets, and selected traders buy gathered resources. The HOME ledger lists the market coordinates. A workbench can craft a furnace, rope and four gem colors; E at a furnace turns ore plus coal into an ingot, and the journal sells it for 5 gold. Each weapon has one replaceable gem slot: red burns, blue slows, green leeches and yellow can critically strike.
+
+Find apple trees, cuttable grass, flowers, nocturnal mushroom spores, shore frogs, sparrows, crows, butterflies and one golden bird. Fruit and plant patches renew each day. Marked camps, ancient stones, wells and hunter cabins offer seeded discoveries. Meteor showers, rain events, migrating herds, bees and bears are outside this version.
+
+Sandbox checks: `node validation/v6-logic.mjs`, `node validation/v4-logic.mjs`, and `node validation/static.mjs --source-only`. Outside the restricted sandbox, run each `validation/run-v6.sh` phase (`diag`, `ecology`, `awakening`, `aggressive`, `cautious`) separately; `all` also continues through failures and reports each stage. The original browser suite remains `validation/run-browser.sh`. Existing capture routes remain available, with new `?shot=lake`, `?shot=market`, `?shot=wilds`, and `?shot=relic` routes, all using seed 82731.

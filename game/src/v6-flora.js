@@ -160,6 +160,11 @@
           tx=b.x+(b.x-s.player.x)/v*90;
           ty=b.y+(b.y-s.player.y)/v*90;
         }
+        const companion=s.pets.companions.find(p=>p.kind==='crow');
+        if(b.kind==='crow'&&companion&&EW.distance(b,companion)<260){
+          tx=companion.x+Math.cos(a)*70;
+          ty=companion.y-35+Math.sin(a)*40;
+        }
         let step=Math.min(1,dt*(d<100?2:.5));
         b.x=Math.max(20,Math.min(s.worldMap.width-20,b.x+(tx-b.x)*step));
         b.y=Math.max(20,Math.min(s.worldMap.height-20,b.y+(ty-b.y)*step));

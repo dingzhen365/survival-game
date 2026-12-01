@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
   EW.V6={
-    systems:[],items:['silk','rod','rawWater','boiledWater','fiber','rope','petal','tea','crystal','coal','ingot','goldFeather','petFood','collar','seed_mushroom'],
+    systems:[],items:['silk','rod','rawWater','boiledWater','fiber','rope','petal','tea','crystal','coal','ingot','goldFeather','petFood','collar','seed_mushroom','gem_red','gem_blue','gem_green','gem_yellow'],
     add(inv,key,n=1){
       inv[key]=(inv[key]||0)+n;
     },

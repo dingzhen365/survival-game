@@ -226,7 +226,7 @@
       e.v6Burn=2.1;
       e.v6BurnTick=0;
     }
-    if(c==='green'&&hp>e.hp)this.s.player.health=Math.min(this.s.rogue.maxHealth,this.s.player.health+Math.min(hp,n)*.1);
+    if(c==='green'&&hp>e.hp)this.s.player.health=Math.min(this.s.rogue.maxHealth,this.s.player.health+(hp-Math.max(0,e.hp))*.1);
     return result;
   };
   EW.Enemies.prototype.weaponHit=function(e,n,id){

@@ -91,6 +91,7 @@ try{
  await check('legacy save remains on old dimensions after Continue','emberwild.worldMap.width===2560&&emberwild.worldMap.height===2240&&emberwild.worldMap.seed===82731');
  for(let mode of ['cover','night','build','pack','homestead','awakening','lake','market','wilds','relic']){await c.load('?shot='+mode);await check('capture route '+mode+' ready','gameReady&&emberwild.worldMap.seed===82731');}
  assert.equal(c.errors.length,0,JSON.stringify(c.errors));
+ assert.deepEqual(c.requests.filter(url=>/^https?:/.test(url)&&!url.startsWith('http://127.0.0.1:8080/')),[],'No external HTTP requests');
  writeFileSync('validation/v6-browser-results.json',JSON.stringify({status:'passed',passed:checks.length,total:checks.length,checks},null,2)+'\n');
  console.log('V6 BROWSER '+checks.length+'/'+checks.length+' passed');
 }catch(error){writeFileSync('validation/v6-browser-results.json',JSON.stringify({status:'failed',passed:checks.length,checks,error:String(error.stack)},null,2)+'\n');throw error;}

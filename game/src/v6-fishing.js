@@ -114,7 +114,7 @@
       }
       let r=EW.rng(s.worldMap.seed+(++this.attempts)*719);
       this.cast={
-        x:s.player.x,y:s.player.y,q,time:0,bite:(2+r()*3)/(s.player.inv.rod>=2?1.5:1)
+        x:s.player.x,y:s.player.y,q,time:0,bite:(2+r()*3)/(s.town?.rodLevel>0?1.5:1)
       };
       EW.V6.close(s);
       s.message('CAST · wait for BITE, then press E to reel');

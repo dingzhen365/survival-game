@@ -12,6 +12,8 @@ function art(x=0,y=0){
  const proxy=new Proxy(state,{get(t,k){return k in t?t[k]:(...args)=>proxy;}});return proxy;
 }
 const context={console,window:{},document:{createElement:()=>({})},localStorage:{getItem(){return null;}},Phaser:{Math:{Clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}}};
+// Legacy regression fixtures keep their original 82731 seed; only real new games roll.
+context.Math=Object.create(Math);context.Math.random=()=>82731/2**32;
 context.window=context;
 vm.createContext(context);
 for(let name of ['world','audio','player','enemies','crafting','daynight','hud','save','awakening','roguelike','farming','defenses','npcs','pets','v3','ranged','durability','repair','kitchen','mining','polish','feedback','cards','bosses','curses','weapons','support-cards','v4b-save','v5-continuity','v5-crops','v5-companions','v5-territories','v5-pantry','v5-balance','v5-save-format'])vm.runInContext(readFileSync('game/src/'+name+'.js','utf8'),context,{filename:name+'.js'});
