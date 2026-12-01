@@ -60,6 +60,21 @@ check('Kitchen consumes food, waits four seconds, and requires collecting meal',
 check('Bed heals exactly 30 once per day without skipping time',s=>{let o=s.worldMap.addStructure('bed',1900,1700);locate(s,o.x,o.y+25);s.player.health=20;let time=s.daynight.time;s.kitchen.interact();assert.equal(s.player.health,50);s.kitchen.interact();assert.equal(s.player.health,50);let second=s.worldMap.addStructure('bed',2100,1700);locate(s,second.x,second.y+25);s.kitchen.interact();assert.equal(s.player.health,50);assert.equal(s.daynight.time,time);s.daynight.day++;s.kitchen.interact();assert.equal(s.player.health,80);});
 check('Chest deposits withdraws and visibly collects worker gold only on E',s=>{let o=s.worldMap.addStructure('chest',1900,1700);locate(s,o.x,o.y+25);o.coins=7;let gold=s.rogue.coins;s.kitchen.update(0);assert.equal(s.rogue.coins,gold);s.kitchen.interact();assert.equal(s.rogue.coins,gold+7);assert.equal(o.coins,0);let wood=s.player.inv.wood;s.kitchen.transfer('wood',false);assert.equal(o.storage.wood,5);assert.equal(s.player.inv.wood,wood-5);s.kitchen.transfer('wood',true);assert.equal(s.player.inv.wood,wood);});
 check('Player mines ore with five E actions and exchanges 2 ore for 3 gold',s=>{let n=s.worldMap.nodes.find(o=>o.type==='ore');locate(s,n.x,n.y+25);for(let j=0;j<5;j++){s.player.cooldown=0;s.player.interact();}assert.ok(n.dead);assert.equal(s.player.inv.ore,4);locate(s,1100,1015);s.player.interact();assert.equal(s.player.inv.ore,2);assert.equal(s.rogue.coins,3);});
+check('Mining yields to plots visitors and defenses while ore still beats rabbits',s=>{
+ locate(s,1900,1700);let ore=s.worldMap.node('ore',1920,1700);
+ // Isolate explicit competing targets, keeping the actual full interact chain.
+ s.worldMap.nodes=[ore];let plot=s.farming.create(1947,1700);plot.planted=true;
+ s.player.interact();assert.ok(plot.watered);assert.equal(ore.hp,5);
+ s.farming.plots=[];s.player.cooldown=0;
+ s.npcs.visitor=s.npcs.create('Farmer',1940,1700);s.rogue.coins=10;
+ s.player.interact();assert.equal(s.npcs.people.length,1);assert.equal(s.npcs.visitor,null);assert.equal(s.rogue.coins,0);assert.equal(ore.hp,5);
+ s.player.cooldown=0;let wall=s.worldMap.addStructure('wall',1930,1700);
+ s.pets.create(1905,1700,99);let food=s.player.inv.food;
+ s.player.interact();assert.ok(wall.stone);assert.equal(ore.hp,5);assert.equal(s.player.inv.food,food);
+ s.worldMap.structures=s.worldMap.structures.filter(o=>o!==wall);s.player.cooldown=0;
+ s.player.interact();assert.equal(ore.hp,4);assert.equal(s.player.inv.food,food);
+ s.pets.animals=[];s.player.cooldown=0;s.player.interact();assert.equal(ore.hp,3);
+});
 check('Five workers yield at most 10 gold/day, less than 42 night gold; pickup is manual',s=>{let o=s.worldMap.addStructure('chest',1230,1245);s.npcs.roles.forEach(role=>s.npcs.people.push(s.npcs.create(role,1200,1120,true)));for(let j=0;j<100;j++)for(let n of s.npcs.people)s.npcs.work(n,1);assert.equal(o.coins,10);assert.equal(s.rogue.coins,0);assert.ok(o.coins<42);for(let n of s.npcs.people)s.npcs.work(n,100);assert.equal(o.coins,10);});
 check('Farmer waters crops, Artisan mines and forges parts without bypassing weapon channels',s=>{let chest=s.worldMap.addStructure('chest',1230,1245),p=s.farming.create(1300,1050);p.planted=true;let farmer=s.npcs.create('Farmer',1200,1120,true),artisan=s.npcs.create('Artisan',1380,1030,true);s.npcs.work(farmer,.1);assert.ok(p.watered);for(let j=0;j<6;j++)s.npcs.work(artisan,8);assert.ok(chest.storage.ore>=2);assert.equal(s.rogue.weapons.sword,undefined);assert.equal(s.player.inv.parts,2);});
 check('Combat professions advance and attack while health remains forgiving',s=>{s.daynight.isNight=true;for(let role of ['Mage','Archer','Warrior']){let n=s.npcs.create(role,1900,1700,true);n.hp=90;s.npcs.people.push(n);let e=s.enemies.spawn(2100,1700);s.npcs.update(.1);assert.ok(n.x>1900,role);n.x=2050;n.y=1700;n.clock=0;s.npcs.work(n,.1);assert.ok(e.hp<38,role);clear(s);}});

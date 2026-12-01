@@ -1,5 +1,5 @@
 {
-  "passed": 55,
+  "passed": 56,
   "checks": [
     "Capture setup preserves v4 inventory and Artisan produces numeric parts",
     "Spitters start at night 1 wave 2 and night 2 wave 1",
@@ -17,6 +17,7 @@
     "Bed heals exactly 30 once per day without skipping time",
     "Chest deposits withdraws and visibly collects worker gold only on E",
     "Player mines ore with five E actions and exchanges 2 ore for 3 gold",
+    "Mining yields to plots visitors and defenses while ore still beats rabbits",
     "Five workers yield at most 10 gold/day, less than 42 night gold; pickup is manual",
     "Farmer waters crops, Artisan mines and forges parts without bypassing weapon channels",
     "Combat professions advance and attack while health remains forgiving",

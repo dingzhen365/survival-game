@@ -21,7 +21,14 @@
   if(chest){chest.storage??={};let key=n.role==='Mage'?'food':'wood';chest.storage[key]=(chest.storage[key]||0)+1;}
  };
  const npcUpdate=EW.NPCs.prototype.update;EW.NPCs.prototype.update=function(dt){npcUpdate.call(this,dt);if(!this.s.daynight.isNight)return;for(let n of this.people){if((n.hp??90)<32)continue;if(!['Warrior','Archer','Mage'].includes(n.role))continue;let e=this.s.enemies.nearest(n,440);if(!e)continue;let d=EW.distance(n,e)||1,desired=n.role==='Warrior'?55:180;if(d>desired){n.x+=(e.x-n.x)/d*dt*100;n.y+=(e.y-n.y)/d*dt*100;n.sprite.setPosition(n.x,n.y);n.label.setPosition(n.x,n.y-58);}}};
- const interact=EW.Player.prototype.interact;EW.Player.prototype.interact=function(){if(this.cooldown>0)return;if(!this.s.repair?.hammer&&this.s.mining?.exchange()){this.cooldown=.4;return;}let ore=this.s.worldMap.nearest(this,65);if(!this.s.repair?.hammer&&ore?.type==='ore'&&!this.s.enemies.nearest(this,80)){this.s.worldMap.gather(ore);this.cooldown=.34;return;}interact.call(this);};
+ const interact=EW.Player.prototype.interact;EW.Player.prototype.interact=function(){if(this.cooldown>0)return;if(!this.s.repair?.hammer&&this.s.mining?.exchange()){this.cooldown=.4;return;}// Explicit targets precede mining; ore still precedes rabbits.
+ let s=this.s;
+ if(!s.repair?.hammer){
+  let beacon=s.worldMap.structures.find(o=>o.type==='beacon');
+  if(EW.distance(this,beacon)<92)return interact.call(this);
+  if(s.kitchen?.interact()||s.npcs?.interact()||s.farming?.interact()||s.defenses?.upgrade()){this.cooldown=.35;return;}
+ }
+ let ore=this.s.worldMap.nearest(this,65);if(!this.s.repair?.hammer&&ore?.type==='ore'&&!this.s.enemies.nearest(this,80)){this.s.worldMap.gather(ore);this.cooldown=.34;return;}interact.call(this);};
  const init=EW.initV3;EW.initV3=function(s){init(s);s.mining=new EW.Mining(s);s.player.inv.ore??=0;let rng=EW.rng(s.worldMap.seed+401);for(let i=0;i<26;i++){let x=180+rng()*2150,y=160+rng()*1850;if(!s.worldMap.water(x,y)&&!s.worldMap.nodes.some(o=>EW.distance(o,{x,y})<65)&&!s.worldMap.structures.some(o=>EW.distance(o,{x,y})<110))s.worldMap.node('ore',x,y);}s.worldMap.node('ore',1380,1030);};
  const render=EW.HUD.prototype.render;EW.HUD.prototype.render=function(force){render.call(this,force);if(!this.s.mining)return;let home=this.root.querySelector('.home small');if(home)home.innerHTML+='<br>Ore '+(this.s.player.inv.ore||0)+' · E bench: 2 → 3 gold<br>Workers: ≤2 gold each/day · collect at chest';let prompt=this.root.querySelector('.interaction');let n=this.s.worldMap.nearest(this.s.player);if(prompt&&n?.type==='ore')prompt.innerHTML='<span class="key">E</span> Mine ore · 5 strikes → 4 ore';};
  const valid=EW.Save.valid.bind(EW.Save);EW.Save.valid=function(v){if(!v)return false;return valid({...v,nodes:v.nodes?.map(o=>({...o,type:o.type==='ore'?'rock':o.type}))});};
