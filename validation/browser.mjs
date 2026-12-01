@@ -19,7 +19,7 @@ try{
  await load('http://127.0.0.1:8080/');
  check('Phaser 3.90 Arcade + following camera',await js("Phaser.VERSION==='3.90.0'&&!!emberwild.player.sprite.body&&emberwild.cameras.main._follow===emberwild.player.sprite"));
  await js('emberwild.player.sprite.setPosition(1200,1135)');let before=await js('emberwild.player.x');await key('KeyD','d');await wait(220);await key('KeyD','d','keyUp');let after=await js('emberwild.player.x');check('WASD movement advances player',after>before+10);
- check('World contains water and seeded resources',await js('emberwild.worldMap.water(1580+Math.sin(1100/230)*95,1100)&&emberwild.worldMap.nodes.filter(n=>n.type==="tree").length>50&&emberwild.worldMap.nodes.some(n=>n.type==="berry")&&emberwild.worldMap.nodes.some(n=>n.type==="rock")'));
+ check('World contains water and seeded resources',await js('emberwild.worldMap.water(emberwild.worldMap.riverX(1100),1100)&&emberwild.worldMap.nodes.filter(n=>n.type==="tree").length>50&&emberwild.worldMap.nodes.some(n=>n.type==="berry")&&emberwild.worldMap.nodes.some(n=>n.type==="rock")'));
  // Resource gathering through real keyboard events, then cooldown advancement.
  for(let type of ['tree','rock','berry']){
  await js(`(()=>{let s=emberwild;s.paused=true;let n=s.worldMap.nodes.find(n=>n.type==='${type}'&&n.x===${{tree:963,rock:1340,berry:945}[type]});s.player.sprite.setPosition(n.x,n.y+28);s.player.cooldown=0;window.testNode=n;window.startInv={...s.player.inv};})()`);
