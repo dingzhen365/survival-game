@@ -23,13 +23,26 @@ export async function kite({js,hold}) {
 // A successful Continue may legitimately reopen an earned level-up. Exercise the
 // actual selection UI before asserting that simulation resumes.
 export async function resolveGifts({js,press,note}) {
-  for(let attempt=0;attempt<16;attempt++) {
-    const before=await js('({count:emberwild.rogue.choices.length,level:emberwild.rogue.level,injury:emberwild.curses.pending})');
-    if(!before.count)return;
-    if(before.injury)throw Error('Unexpected injury during daylight / Continue: '+before.injury);
-    await press('Digit1','1');
-    const after=await js('emberwild.rogue.level');
-    note(after===before.level+1,'pending daylight gift resolves via real key','level '+before.level+' -> '+after);
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  // A dawn offer can land a few ticks after the daylight flag flips (XP banked
+  // at the Boss kill, offer evaluated at the phase boundary). Do not return on
+  // an empty queue until it has stayed empty through a settle wait.
+  const drain=async()=>{
+    for(let attempt=0;attempt<16;attempt++) {
+      const before=await js('({count:emberwild.rogue.choices.length,level:emberwild.rogue.level,injury:emberwild.curses.pending})');
+      if(!before.count)return true;
+      if(before.injury)throw Error('Unexpected injury during daylight / Continue: '+before.injury);
+      await press('Digit1','1');
+      const after=await js('emberwild.rogue.level');
+      note(after===before.level+1,'pending daylight gift resolves via real key','level '+before.level+' -> '+after);
+    }
+    throw Error('Gift queue did not drain');
+  };
+  for(let i=0;i<20;i++){
+    if((await js('emberwild.rogue.choices.length'))>0)break;
+    await sleep(250);
   }
-  throw Error('Gift queue did not drain');
+  await drain();
+  await sleep(2000);
+  await drain();
 }
