@@ -1,3 +1,4 @@
+import {cautious,installDawnProbe,cautiousMove,kite,resolveGifts} from './v5-playtest-tools.mjs';
 import {v4Cases} from './v4-cases.mjs';
 import {writeFileSync,mkdirSync} from 'node:fs';
 mkdirSync('validation/playtest-shots',{recursive:true});
@@ -28,6 +29,8 @@ async function shot(name){let r=await call('Page.captureScreenshot',{format:'jpe
 async function st(){return await js('(()=>{let s=emberwild,p=s.player,d=s.daynight,r=s.rogue;return {x:Math.round(p.x),y:Math.round(p.y),hp:Math.round(p.health*10)/10,hunger:Math.round(p.hunger),inv:{wood:p.inv.wood,stone:p.inv.stone,food:p.inv.food,ember:p.inv.ember},nights:p.nights,ended:s.ended,won:s.won,paused:s.paused,day:d.day,time:Math.round(d.time*10)/10,isNight:d.isNight,fuel:Math.round(d.fuel),level:r.level,xp:r.xp,needed:r.needed,coins:r.coins,wave:r.wave,kills:r.kills,earned:r.earned,choices:r.choices.length,choiceNames:r.choices.map(c=>c.name),weapons:JSON.stringify(r.weapons),awakened:s.awakening.active,dashCd:Math.round(s.awakening.cooldown*10)/10,enemies:s.enemies.list.filter(e=>e.hp>0).length,gems:r.gems.length,npcs:s.npcs.people.length,roles:s.npcs.people.map(n=>n.role).join(","),visitor:s.npcs.visitor?s.npcs.visitor.role:null,cost:s.npcs.cost,plots:s.farming.plots.map(p=>({stage:p.stage,planted:p.planted,watered:p.watered,growth:Math.round(p.growth)})),structures:s.worldMap.structures.map(o=>o.type),pet:!!s.pets.pet,feeds:s.pets.feeds,msg:(s.hud.message||"").slice(0,90),summary:r.summary||""};})()');}
 try{
 await load('http://127.0.0.1:8080/');
+console.log('PLAYTEST_MODE '+(cautious?'cautious':'aggressive'));
+await js(installDawnProbe);
 let s0=await st();
 note(s0.day===1&&s0.time<40,'loads fresh day 1','day '+s0.day+' time '+s0.time+' inv '+JSON.stringify(s0.inv));
 await shot('01-day');
@@ -104,12 +107,13 @@ while(Date.now()-combatStart<55000){
     chose=true;continue;
   }
   if(!dashed&&s.awakened){await keyPress('ShiftLeft','Shift');await wait(300);let s2=await st();note(s2.dashCd>0,'Shift dash triggers cooldown','cd '+s2.dashCd);dashed=true;}
-  if(s.hp<25&&!healed){healed=true;note(true,'player hp fell below 25 during night','hp '+s.hp+' (will retreat to fire)');await js('(()=>{let s=emberwild,f=s.worldMap.structures.find(o=>o.type==="fire");if(f)s.player.sprite.setPosition(f.x,f.y+40);})()');await wait(3000);}
+  if(cautious&&await cautiousMove({js,press:keyPress,hold:keyHold,state:s})){await wait(350);continue;}
+  if(!cautious&&s.hp<25&&!healed){healed=true;note(true,'player hp fell below 25 during night','hp '+s.hp+' (will retreat to fire)');await js('(()=>{let s=emberwild,f=s.worldMap.structures.find(o=>o.type==="fire");if(f)s.player.sprite.setPosition(f.x,f.y+40);})()');await wait(3000);}
   if(s.enemies===0&&s.wave>=3){break;}
   if(s.gems>0){let g=await js('(()=>{let s=emberwild;if(!s.rogue.gems.length)return false;let gm=s.rogue.gems[0];s.player.sprite.setPosition(gm.x,gm.y);return true;})()');if(g){await wait(250);continue;}}
   let moved=await js('(()=>{let s=emberwild,e=s.enemies.list.filter(e=>e.hp>0);if(!e.length)return false;e.sort((a,b)=>((a.x-s.player.x)*(a.x-s.player.x)+(a.y-s.player.y)*(a.y-s.player.y))-((b.x-s.player.x)*(b.x-s.player.x)+(b.y-s.player.y)*(b.y-s.player.y)));let t=e[0];s.player.sprite.setPosition(t.x-46,t.y);return true;})()');
   if(!moved){await wait(400);continue;}
-  await keyPress('Space',' ');await wait(320);
+  await keyPress('Space',' ');if(cautious)await kite({js,hold:keyHold});await wait(320);
 }
 let sc=await st();
 note(!dead&&sc.kills>0,'night combat yields kills','kills '+sc.kills+' coins '+sc.coins+' level '+sc.level+' xp '+sc.xp+' hpMin '+hpMin);
@@ -129,6 +133,10 @@ await js('emberwild.daynight.time=159.9');
 for(let i=0;i<24;i++){await wait(250);let state=await st();if(state.choices)await keyPress('Digit1','1');if(!state.isNight)break;}
 
 let sd=await st();
+const dawn=await js('window.v5Dawn');
+note(!!dawn,'dawn transition records player HP',JSON.stringify(dawn));
+if(cautious)note(dawn&&dawn.hp>=60&&dawn.deaths===0,'cautious night 1 dawn HP >=60 without knockout',JSON.stringify(dawn));
+else note(dawn&&dawn.hp>0&&dawn.deaths===0,'aggressive night 1 survives without knockout',JSON.stringify(dawn));
 note(!sd.isNight&&sd.nights===1,'dawn arrives, night counted','nights '+sd.nights+' day '+sd.day+' summary: '+sd.summary);
 await shot('04-dawn');
 await wait(2000);
@@ -241,6 +249,6 @@ let external=requests.filter(u=>u.indexOf('http://127.0.0.1:8080')!==0&&u!=='abo
 note(errors.length===0,'zero JS exceptions during full playthrough',errors.length?JSON.stringify(errors).slice(0,300):'');
 note(external.length===0,'zero external network requests',external.join(','));
 let passed=findings.filter(f=>f.ok).length;
-writeFileSync('validation/playtest-v4-results.json',JSON.stringify({status:passed===findings.length?'passed':'failed',passed:passed,total:findings.length,findings:findings,balance:bal},null,2)+'\n');
+writeFileSync('validation/playtest-v4-results.json',JSON.stringify({status:passed===findings.length?'passed':'failed',passed:passed,total:findings.length,findings:findings,balance:bal,mode:cautious?'cautious':'aggressive'},null,2)+'\n');
 console.log('PLAYTEST '+passed+'/'+findings.length+' passed');
 process.exit(passed===findings.length?0:1);
