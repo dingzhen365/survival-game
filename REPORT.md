@@ -267,3 +267,7 @@ Required external continuation (no game files have changed, so diagnosis still t
 - Daytime HUD rebuilds can replace nodes between pointer-down and click. Gift and pantry buttons now act on pointer-down (keyboard card selection still supported) so moving daylight does not make controls unclickable.
 - Diagnostic now asserts the four repaired behaviors against the same fixture, including visible same-ID pending gifts after Continue and exact mature plots/XP/level. Playtest resolves gifts using the existing real-key helper before ordinary recruitment/harvest; pending growth/save is independently asserted by diagnostic. Extended the separate browser/playtest CDP waits to 30s as well, because their former 5s waits had the same confirmed cold-start issue.
 - Sandbox: 62/62 combined logic, ecology unit suite, continuity unit suite, syntax and static checks pass. Browser, real-input balance and six awakening checks remain external; no awakening gameplay code changed.
+
+## v5 continuation · checkpoint 8: crow gold pickup
+- Completed the crow's second collection role: four small ground-gold caches are collectible by player at 32px or crow at 160px. Coins visibly glint on the ground and deplete permanently in saves. Cat treasure still returns gold/parts directly. Updated generic companion label to avoid calling a dog/cat/crow a rabbit.
+- Sandbox: crow distance/exactly-once/depletion unit check, complete 62/62 regression and static checks passed. No browser render evidence yet.

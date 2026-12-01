@@ -11,6 +11,7 @@
   if(b.injury==='swap'&&!EW.Curses.definitions.some(c=>c.id===b.swap))return false;
   if(!v.v3.farming.every(p=>point(p)&&ids.includes(p.crop||'berry')&&int(p.stage)&&p.stage<=2&&num(p.growth)&&typeof p.planted==='boolean'&&typeof p.watered==='boolean'))return false;
   if(!v.v3.pets.animals.every(a=>point(a)&&[...pets,'deer','boar'].includes(a.kind||'rabbit')&&num(a.hp)&&num(a.age)&&typeof a.dead==='boolean'&&typeof a.tamed==='boolean')||v.v3.pets.animals.filter(a=>a.tamed&&!a.dead).length>2)return false;
+  if(v.v3.pets.coins&&(!Array.isArray(v.v3.pets.coins)||v.v3.pets.coins.length>100||!v.v3.pets.coins.every(c=>point(c)&&num(c.value)&&c.value<=10&&typeof c.taken==='boolean')))return false;
   if(b.garden&&(!ids.includes(b.garden.selected)||!Array.isArray(b.garden.days)||b.garden.days.length!==12||!b.garden.days.every(int)))return false;
   if(b.territories&&(!Array.isArray(b.territories)||b.territories.length>20||!b.territories.every(n=>point(n)&&!!EW.TerritoryKinds[n.kind]&&num(n.hp)&&typeof n.broken==='boolean'&&typeof n.provoked==='boolean'&&(n.emptyDay===null||int(n.emptyDay))&&num(n.breakClock)&&Array.isArray(n.units)&&n.units.length<=10&&n.units.every(e=>point(e)&&num(e.hp)&&e.hp>0&&e.hp<=EW.TerritoryKinds[n.kind].hp&&int(e.index)))))return false;
   let p=b.pantry;if(p&&(!['auto',...dishes].includes(p.selected)||typeof p.hideArmor!=='boolean'||p.buff&&(![.1,.15].includes(p.buff.damage)||!int(p.buff.day))||!Array.isArray(p.kitchens)||!p.kitchens.every(k=>point(k)&&dishes.includes(k.dish))))return false;

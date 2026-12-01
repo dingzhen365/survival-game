@@ -44,3 +44,6 @@ console.log('PASS ingredient cooking costs/outputs, meals and strongest nonstack
 vm.runInContext(fs.readFileSync('game/src/v5-balance.js','utf8'),ctx);
 s.player.nights=0;s.curses={deaths:0};s.daynight.day=1;assert.equal(EW.openingWaveCount(s,1,5),4);assert.equal(EW.openingWaveCount(s,2,7),7);assert.equal(EW.openingWaveCount(s,3,9),9);s.daynight.day=2;assert.equal(EW.openingWaveCount(s,1,7),7);s.daynight.day=3;assert.equal(EW.openingWaveCount(s,1,9),9);s.daynight.day=1;s.curses.deaths=1;assert.equal(EW.openingWaveCount(s,1,5),5);
 console.log('PASS first-night wave 1 is four; later waves/nights and injury replays unchanged');
+
+s.pets.animals=[];s.pets.coins=[{x:120,y:0,value:1,taken:false}];s.player.x=0;s.player.y=0;s.enemies.nearest=()=>null;s.pets.create(0,0,0,{kind:'crow',tamed:true});let goldBefore=s.rogue.coins;s.pets.update(.01);assert.equal(s.rogue.coins,goldBefore+1);s.pets.update(.01);assert.equal(s.rogue.coins,goldBefore+1);assert.equal(s.pets.snapshot().coins[0].taken,true);
+console.log('PASS crow collects distant ground gold exactly once with persistent depletion');
