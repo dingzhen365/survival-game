@@ -9,7 +9,7 @@
    &&b.armory&&list(b.armory.awakened,ids,3)&&b.armory.awakened.every(id=>r.weapons[id]===3)&&list(b.armory.pending,ids,100)
    &&b.support&&Object.values(b.support).every(num)
    &&b.bosses&&list(b.bosses.defeated,[1,2,3],3)&&new Set(b.bosses.defeated).size===b.bosses.defeated.length&&Array.isArray(b.bosses.relics)&&b.bosses.relics.length<=3
-   &&(!b.bosses.active||([1,2,3].includes(b.bosses.active.tier)&&!b.bosses.defeated.includes(b.bosses.active.tier)&&['hp','x','y'].every(k=>num(b.bosses.active[k]))&&b.bosses.active.hp>0&&b.bosses.active.x<=2560&&b.bosses.active.y<=2240));
+   &&(!b.bosses.active||([1,2,3].includes(b.bosses.active.tier)&&!b.bosses.defeated.includes(b.bosses.active.tier)&&['hp','x','y'].every(k=>num(b.bosses.active[k]))&&b.bosses.active.hp>0&&b.bosses.active.x<=EW.mapSize({pendingSave:v}).width&&b.bosses.active.y<=EW.mapSize({pendingSave:v}).height));
  };
  const restore=EW.Save.restore.bind(EW.Save);EW.Save.restore=function(s){s.restoring=true;try{return restore(s);}finally{s.restoring=false;s.hud.render(true);}};
 })();

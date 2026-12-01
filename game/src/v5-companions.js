@@ -25,7 +25,7 @@
    }else if(a.kind==='deer'&&EW.distance(a,p)<175){let len=EW.distance(a,p)||1;tx=a.x+(a.x-p.x)/len*160;ty=a.y+(a.y-p.y)/len*160;speed=145;}
    else if(a.kind==='boar'&&EW.distance(a,p)<105){tx=p.x;ty=p.y;speed=125;if(EW.distance(a,p)<32&&a.clock<=0){p.damage(7);a.clock=1.6;}}
    let distance=Math.hypot(tx-a.x,ty-a.y)||1,step=Math.min(distance,dt*speed),x=a.x+(tx-a.x)/distance*step,y=a.y+(ty-a.y)/distance*step;
-   if(x>40&&x<2520&&y>40&&y<2200&&!s.worldMap.water(x,y)){a.x=x;a.y=y;}a.sprite.setPosition(a.x,a.y).setDepth(a.y).setFlipX(tx<a.x);
+   if(x>40&&x<s.worldMap.width-40&&y>40&&y<s.worldMap.height-40&&!s.worldMap.water(x,y)){a.x=x;a.y=y;}a.sprite.setPosition(a.x,a.y).setDepth(a.y).setFlipX(tx<a.x);
   }
  };
  const snapshot=EW.Pets.prototype.snapshot;EW.Pets.prototype.snapshot=function(){let v=snapshot.call(this);v.coins=(this.coins||[]).map(c=>({...c}));v.animals=v.animals.map((a,i)=>{let b=this.animals[i];return {...a,kind:b.kind,homeX:b.homeX,homeY:b.homeY,clock:b.clock};});return v;};

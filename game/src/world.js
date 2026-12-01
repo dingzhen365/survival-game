@@ -29,24 +29,24 @@ EW.makeTextures=function(s){
  g.destroy();
 };
 EW.World=class{
- constructor(s,seed=82731,structures=null){this.s=s;this.seed=seed;this.nodes=[];this.structures=[];this.rng=EW.rng(seed);s.physics.world.setBounds(0,0,2560,2240);this.ground(s);this.obstacles=s.physics.add.staticGroup();
+ constructor(s,seed=82731,structures=null){this.s=s;this.seed=seed>>>0;this.width=EW.mapSize(s).width;this.height=EW.mapSize(s).height;this.scale=this.width/2560;this.nodes=[];this.structures=[];this.rng=EW.rng(seed);s.physics.world.setBounds(0,0,this.width,this.height);this.ground(s);this.obstacles=s.physics.add.staticGroup();
  // A hand-cleared camp within a seeded, procedural wilderness.
- for(let i=0;i<260;i++){let x=60+this.rng()*2440,y=70+this.rng()*2100;if(this.water(x,y)||Math.hypot(x-1200,y-1120)<240)continue;this.node(i%7===0?'rock':i%9===0?'berry':'tree',x,y);}
+ for(let i=0;i<(this.scale>1?580:260);i++){let x=60+this.rng()*(this.width-120),y=70+this.rng()*(this.height-140);if(this.water(x,y)||Math.hypot(x-1200,y-1120)<240)continue;this.node(i%7===0?'rock':i%9===0?'berry':'tree',x,y);}
  for(const [t,x,y] of [['tree',963,1075],['tree',1045,930],['tree',868,1150],['rock',1340,1210],['rock',1000,1260],['berry',1285,1130],['berry',945,1202],['tree',1408,925],['tree',1020,1380]])this.node(t,x,y);
  if(structures){for(let o of structures)this.addStructure(o.type,o.x,o.y);this.addStructure('beacon',1235,935);return;}
  this.addStructure('fire',1155,1125);this.addStructure('bench',1100,1015);this.addStructure('wall',1050,1080);this.addStructure('wall',1050,1140);this.addStructure('beacon',1235,935);
  }
- riverX(y){return 1580+Math.sin(y/230)*95;}
- water(x,y){return Math.abs(x-this.riverX(y))<83 || Math.hypot(x-665,y-700)<140;}
- ground(s){let g=s.add.graphics().setDepth(-10);g.fillStyle(0x42684b).fillRect(0,0,2560,2240);
- for(let y=0;y<2240;y+=32)for(let x=0;x<2560;x+=32){let r=this.rng();g.fillStyle([0x436b4c,0x466e4e,0x486f4e,0x3e6449][Math.floor(r*4)]).fillRect(x,y,32,32);if(r>.5){g.fillStyle(0x65844f).fillRect(x+8,y+12,2,5).fillRect(x+12,y+9,2,7);}if(r>.92){g.fillStyle(0xadba70).fillRect(x+19,y+20,3,3);}}
+ riverX(y){return 1580*this.scale+Math.sin(y/(230*this.scale))*95*this.scale;}
+ water(x,y){return Math.abs(x-this.riverX(y))<83 || Math.hypot(x-665*this.scale,y-700*this.scale)<140*this.scale;}
+ ground(s){let g=s.add.graphics().setDepth(-10);g.fillStyle(0x42684b).fillRect(0,0,this.width,this.height);
+ for(let y=0;y<this.height;y+=32)for(let x=0;x<this.width;x+=32){let r=this.rng();g.fillStyle([0x436b4c,0x466e4e,0x486f4e,0x3e6449][Math.floor(r*4)]).fillRect(x,y,32,32);if(r>.5){g.fillStyle(0x65844f).fillRect(x+8,y+12,2,5).fillRect(x+12,y+9,2,7);}if(r>.92){g.fillStyle(0xadba70).fillRect(x+19,y+20,3,3);}}
  // ochre path through the clearing
- for(let y=0;y<2240;y+=8){let x=1175+Math.sin(y/170)*48;g.fillStyle(0x5c7850).fillRect(x-40,y,80,8);g.fillStyle(0x8c8d5c).fillRect(x-24,y,48,8);if(y%24===0)g.fillStyle(0xb0a976).fillRect(x-15,y,8,3);}
- for(let y=0;y<2240;y+=8){let x=this.riverX(y);g.fillStyle(0x87986b).fillRect(x-98,y,196,8);g.fillStyle(0x356d70).fillRect(x-84,y,168,8);g.fillStyle(0x3d8586).fillRect(x-70,y,140,8);if(y%32===0){g.fillStyle(0x74b2a4).fillRect(x-60,y,28,3).fillRect(x+18,y+10,34,2);}}
- g.fillStyle(0x85956b).fillCircle(665,700,155);g.fillStyle(0x346f74).fillCircle(665,700,140);g.fillStyle(0x438b89).fillCircle(659,694,116);
+ for(let y=0;y<this.height;y+=8){let x=1175+Math.sin(y/170)*48;g.fillStyle(0x5c7850).fillRect(x-40,y,80,8);g.fillStyle(0x8c8d5c).fillRect(x-24,y,48,8);if(y%24===0)g.fillStyle(0xb0a976).fillRect(x-15,y,8,3);}
+ for(let y=0;y<this.height;y+=8){let x=this.riverX(y);g.fillStyle(0x87986b).fillRect(x-98,y,196,8);g.fillStyle(0x356d70).fillRect(x-84,y,168,8);g.fillStyle(0x3d8586).fillRect(x-70,y,140,8);if(y%32===0){g.fillStyle(0x74b2a4).fillRect(x-60,y,28,3).fillRect(x+18,y+10,34,2);}}
+ g.fillStyle(0x85956b).fillCircle(665*this.scale,700*this.scale,155*this.scale);g.fillStyle(0x346f74).fillCircle(665*this.scale,700*this.scale,140*this.scale);g.fillStyle(0x438b89).fillCircle(659*this.scale,694*this.scale,116*this.scale);
  // stepping-stone crossing
- for(let x=1450;x<1660;x+=30){g.fillStyle(0x344f49).fillRect(x,1194,25,22);g.fillStyle(0xa4a587).fillRect(x,1190,24,19);g.fillStyle(0xc2bc95).fillRect(x+3,1190,15,3);}
- for(let i=0;i<330;i++){let x=this.rng()*2560,y=this.rng()*2240;if(this.water(x,y))continue;let c=[0x789756,0xbcc37d,0xd8bb79][i%3];g.fillStyle(c).fillRect(x,y,3,3);if(i%3===0)g.fillStyle(0x2b593f).fillRect(x+1,y+3,1,5);}
+ for(let x=this.riverX(1200)-105;x<this.riverX(1200)+105;x+=30){g.fillStyle(0x344f49).fillRect(x,1194,25,22);g.fillStyle(0xa4a587).fillRect(x,1190,24,19);g.fillStyle(0xc2bc95).fillRect(x+3,1190,15,3);}
+ for(let i=0;i<Math.round(330*this.scale*this.scale);i++){let x=this.rng()*this.width,y=this.rng()*this.height;if(this.water(x,y))continue;let c=[0x789756,0xbcc37d,0xd8bb79][i%3];g.fillStyle(c).fillRect(x,y,3,3);if(i%3===0)g.fillStyle(0x2b593f).fillRect(x+1,y+3,1,5);}
  g.fillStyle(0x3d5a41).fillEllipse(1165,1125,280,180);
  for(let i=0;i<40;i++){let a=this.rng()*6.28,r=30+this.rng()*100;g.fillStyle(0x526b46).fillRect(1165+Math.cos(a)*r,1125+Math.sin(a)*r*.65,7,4);}
  }
