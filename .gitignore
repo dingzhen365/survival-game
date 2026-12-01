@@ -8,3 +8,6 @@ package.json
 package-lock.json
 codex-v2-build.log
 codex-v3-build.log
+
+# Local v4 commit history while the primary Git metadata is read-only.
+.v4-history.git/

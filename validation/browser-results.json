@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "passed": 0,
+  "checks": [],
+  "error": "file:///data/home/makefun/survival/validation/browser.mjs:5\nlet pages;for(let attempt=0;attempt<50;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}if(!pages)throw Error('Local Chromium CDP did not start');\n                                                                                                                                                                                                                              ^\n\nError: Local Chromium CDP did not start\n    at file:///data/home/makefun/survival/validation/browser.mjs:5:223\n\nNode.js v22.23.3\n",
+  "serverLog": "node:events:497\n      throw er; // Unhandled 'error' event\n      ^\n\nError: listen EPERM: operation not permitted 127.0.0.1:8080\n    at Server.setupListenHandle [as _listen2] (node:net:1919:21)\n    at listenInCluster (node:net:1998:12)\n    at node:net:2207:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)\nEmitted 'error' event on Server instance at:\n    at emitErrorNT (node:net:1977:8)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n  code: 'EPERM',\n  errno: -1,\n  syscall: 'listen',\n  address: '127.0.0.1',\n  port: 8080\n}\n\nNode.js v22.23.3\n",
+  "browserLog": "[7:7:1201/033132.342258:ERROR:third_party/crashpad/crashpad/util/linux/socket.cc:45] setsockopt: Operation not permitted (1)\n"
+}

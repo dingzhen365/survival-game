@@ -1,0 +1,41 @@
+{
+  "gameFiles": 30,
+  "gameEntries": 33,
+  "gameBytes": 1321072,
+  "indexBytes": 1244,
+  "dossierBytes": 1076558,
+  "dossierSha256": "0a01385e65f4d61a121ae3a6312e42fc7827b2e1b7d21dff7e36b82b5954e414",
+  "outputFiles": 28,
+  "identicalOutputs": true,
+  "references": 26,
+  "images": [
+    {
+      "file": "01-cover.jpg",
+      "bytes": 191314,
+      "width": 1280,
+      "height": 720,
+      "sha256": "5555c8392adbaea82293d7de8677aded1ad9ad8e532dbfdb3e2e121c3fe06159"
+    },
+    {
+      "file": "02-night.jpg",
+      "bytes": 182667,
+      "width": 1280,
+      "height": 720,
+      "sha256": "5eb8189c457244c6efd622c68d888bd7061597f8a4ee94a07bba57c6c0e0581d"
+    },
+    {
+      "file": "03-build.jpg",
+      "bytes": 169850,
+      "width": 1280,
+      "height": 720,
+      "sha256": "e8236f0517207c03778c9a709b36c141121362086c98bff8099417ded7232924"
+    },
+    {
+      "file": "04-inventory.jpg",
+      "bytes": 204647,
+      "width": 1280,
+      "height": 720,
+      "sha256": "678fd6dbb5e2559aa6a3ea3c0f741b463285d4d97dc726fcb869977773c91847"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "passed": 14,
+  "checks": [
+    "Three waves grow and introduce swift and brute enemies on later nights",
+    "Only night kills mint currency and drop collectible XP",
+    "XP pauses for three gifts and each selection applies and resumes",
+    "Night awakening has numeric buffs and dash cooldown restores at dawn",
+    "Day crops require sowing and watering, grow three stages and yield exact food",
+    "Recruitment costs 10 20 30 40 50 gold and stops at five professions",
+    "Artisan makes daily weapon while farmer plants waters and harvests",
+    "Mage area attack archer ranged shot warrior weapon strike damage enemies",
+    "Turrets pay upkeep, stop when unpaid, traps hurt and walls double health",
+    "Seeded feeding tames one companion, following pet collects gems",
+    "All systems serialize restore and serialize identically",
+    "Dawn provides kill gold and level report without auto-winning",
+    "Extended Save adapter accepts old and new versions and preserves upgraded health",
+    "Upgrade keyboard handler consumes number key and leaves building selection empty"
+  ],
+  "scope": "Deterministic rule tests with scene doubles; not browser or visual evidence"
+}

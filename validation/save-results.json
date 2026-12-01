@@ -1,0 +1,12 @@
+{
+  "passed": 7,
+  "checks": [
+    "Save includes all required fields, depleted nodes and regrowth timers",
+    "Restore recovers full serialized state and regenerates night enemies",
+    "Malformed saves are ignored",
+    "Storage errors produce in-game messages",
+    "New Game clears storage",
+    "Beacon rejects distance 92 and accepts only inside radius",
+    "Beacon lists missing costs then deducts exact offering on victory"
+  ]
+}

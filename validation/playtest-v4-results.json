@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "passed": 0,
+  "total": 0,
+  "findings": [],
+  "error": "Local Chromium CDP did not start",
+  "scope": "Browser startup failed; original 38 and new browser checks did not execute"
+}
