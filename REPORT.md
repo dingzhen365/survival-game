@@ -237,3 +237,10 @@ Required external continuation (no game files have changed, so diagnosis still t
 - C cycles selected seed; E sows/waters/harvests. Twelve visible wild gathering patches give two seeds once per day; mushroom spores only appear at night. E near a recruited Farmer trades 2 gold for 2 selected seeds. Seed inventories, field species and gathering depletion survive saves.
 - Sandbox: continuity unit check, six-crop ecology unit check, syntax and static checks passed. New validation files require explicit force-add because validation/ is ignored; no log/JSON artifacts staged.
 - Next: four pet roles / two companion cap, then wolf territory. Ingredient cooking remains pending.
+
+## v5 continuation · checkpoint 3: companions and hunting
+- Added four distinct pet textures/roles: rabbit nearby XP, dog 8-damage guard with brief shade distraction, cat finds one gold/part every 24 seconds, crow collects XP at 160px and reports Boss direction. Two-companion maximum, separate taming food costs; deterministic rabbit chance retained.
+- Added fleeing deer (+6 meat/+2 hide) and defensive boar (+5 meat/+1 hide); hunting now pays actual meat. Reconnected hunting around the v4 armory melee adapter. Meat is separate from raw crop food, so dog taming consumes hunted resources.
+- Pet species, homes and task timers persist; old saves acquire missing wild species while keeping original rabbits and existing companion. No companion progression system added.
+- Sandbox: ecology unit checks passed for all taming costs, cap, repeated save migration, dog damage/taunt, cat resource delivery and deer rewards; syntax/static checks passed. Browser rendering, collision/movement and the existing rabbit playtest still require external verification.
+- Next required feature: wolf territory. Ingredient cooking and first-wave adjustment follow if time permits.
