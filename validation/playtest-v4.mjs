@@ -2,6 +2,7 @@ import {installCombatProbe} from './v6b-combat-probe.mjs';
 import {cautious,installDawnProbe,cautiousMove,kite,resolveGifts} from './v5-playtest-tools.mjs';
 import {v6Cases} from './v6-playtest-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
+import {gatherFixtureCode} from './v6c-gather-fixture.mjs';
 import {writeFileSync,mkdirSync} from 'node:fs';
 const resultPath=process.env.PLAYTEST_MODE?'validation/playtest-'+(process.env.PLAYTEST_VERSION||'v5')+'-'+(cautious?'cautious':'aggressive')+'-results.json':'validation/playtest-v4-results.json';
 mkdirSync('validation/playtest-shots',{recursive:true});
@@ -47,12 +48,14 @@ await shot('01-day');
 let bx=s0.x;await keyHold('KeyD','d',350);let s1=await st();
 note(s1.x>bx+10,'real-key movement (D)','x '+bx+' -> '+s1.x);
 async function gather(type,resKey,need){
-  let got=await js('(()=>{let s=emberwild,v=s.npcs.visitor,rab=s.pets.animals;let cands=s.worldMap.nodes.filter(n=>n.type==="'+type+'"&&!n.dead);cands=cands.filter(n=>{if(v&&Math.hypot(n.x-v.x,n.y-v.y)<120)return false;for(let a of rab)if(!a.dead&&Math.hypot(n.x-a.x,n.y-a.y)<100)return false;return true;});cands.sort((a,b)=>((a.x-s.player.x)*(a.x-s.player.x)+(a.y-s.player.y)*(a.y-s.player.y))-((b.x-s.player.x)*(b.x-s.player.x)+(b.y-s.player.y)*(b.y-s.player.y)));let n=cands[0];if(!n)return null;s.player.sprite.setPosition(n.x,n.y+28);return {x:n.x,y:n.y};})()');
-  if(!got){note(false,'gather '+type,'no live node far from visitor/rabbits');return;}
+  let got=await js(`(()=>{window.gatherNode=${gatherFixtureCode(type)};let n=gatherNode;return n?{x:n.x,y:n.y,hp:n.hp}:null;})()`);
+  if(!got){note(false,'gather '+type,'no dry node with an unambiguous E path');return;}
   let before=(await st()).inv[resKey];
-  for(let i=0;i<need;i++){await js('emberwild.player.cooldown=0');await keyPress('KeyE','e');await wait(150);}
+  for(let i=0;i<need;i++){await js('emberwild.player.cooldown=0');await keyPress('KeyE','e');await wait(400);}
   let after=(await st()).inv[resKey];
-  note(after>before,'E gathers '+type+' (real key)',before+' -> '+after);
+  const evidence=await js('({seed:emberwild.worldMap.seed,x:emberwild.player.x,y:emberwild.player.y,distance:EW.distance(emberwild.player,gatherNode),hp:gatherNode.hp,dead:gatherNode.dead,choices:emberwild.rogue.choices.length,msg:emberwild.hud.message})');
+  console.log('GATHER_PROBE '+JSON.stringify({type,target:got,...evidence}));
+  note(after>before&&evidence.dead,'E gathers '+type+' (real key)',before+' -> '+after);
 }
 await gather('tree','wood',3);
 await gather('rock','stone',4);
