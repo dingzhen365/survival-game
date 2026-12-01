@@ -46,6 +46,6 @@
  const init=EW.initV3;EW.initV3=function(s){init(s);s.durability=new EW.Durability(s);s.worldMap.structures.forEach(o=>s.durability.setup(o));};
  const update=EW.updateV3;EW.updateV3=function(s,dt){update(s,dt);s.durability.update(dt);};
  const snapshot=EW.Save.snapshot.bind(EW.Save);EW.Save.snapshot=function(s){let v=snapshot(s);v.v4={structures:s.worldMap.structures.filter(o=>o.type!=='beacon').map(o=>({x:o.x,y:o.y,hp:o.hp,maxHp:o.maxHp,stone:!!o.stone})),plots:s.farming.plots.map(o=>({x:o.x,y:o.y,hp:o.hp})),npcHp:s.npcs.people.map(n=>n.hp??90)};return v;};
- const valid=EW.Save.valid.bind(EW.Save);EW.Save.valid=function(v){if(!v)return false;return valid({...v,structures:v.structures?.map(o=>({...o,type:EW.recipes[o.type]?'fire':o.type}))});};
+ const valid=EW.Save.valid.bind(EW.Save);EW.Save.valid=function(v){if(!v)return false;return valid({...v,structures:v.structures?.map(o=>({...o,type:Object.hasOwn(EW.recipes,o.type)?'fire':o.type}))});};
  const restore=EW.Save.restore.bind(EW.Save);EW.Save.restore=function(s){let extra=s.pendingSave?.v4;restore(s);if(extra){for(let saved of extra.structures||[]){let o=s.worldMap.structures.find(o=>o.x===saved.x&&o.y===saved.y);if(o)Object.assign(o,saved);}for(let saved of extra.plots||[]){let o=s.farming.plots.find(o=>o.x===saved.x&&o.y===saved.y);if(o)o.hp=saved.hp;}s.npcs.people.forEach((n,i)=>n.hp=extra.npcHp?.[i]??90);}};
 })();

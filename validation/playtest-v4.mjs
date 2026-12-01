@@ -1,6 +1,7 @@
 import {v4Cases} from './v4-cases.mjs';
 import {writeFileSync,mkdirSync} from 'node:fs';
 mkdirSync('validation/playtest-shots',{recursive:true});
+process.on('uncaughtException',error=>{writeFileSync('validation/playtest-v4-results.json',JSON.stringify({status:'failed',passed:0,total:0,findings:[],error:String(error.message),scope:'Browser startup failed; original 38 and new browser checks did not execute'},null,2)+'\n');console.error(error);process.exit(1);});
 let pages;
 for(let attempt=0;attempt<50;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}
 if(!pages)throw Error('Local Chromium CDP did not start');
