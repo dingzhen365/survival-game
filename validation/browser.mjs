@@ -81,7 +81,7 @@ const normSnap=o=>{let v=JSON.parse(JSON.stringify(o));let keep=JSON.parse(saved
  for(const [name,expression] of v3Cases){await load('http://127.0.0.1:8080/?shot=cover');check(name,await js(expression));}
  await load('http://127.0.0.1:8080/?shot=cover');await js('emberwild.rogue.xp=8;emberwild.rogue.offer()');await key('Digit1','1');await key('Digit1','1','keyUp');check('Number key upgrade resumes without also selecting a building',await js('emberwild.rogue.level===2&&!emberwild.paused&&!emberwild.crafting.selected'));
  for(const [name,expression] of v4Cases){await load('http://127.0.0.1:8080/?shot=cover');check(name,await js(expression));}
- for(const [name,mode] of [['01-cover','cover'],['02-night','awakening'],['03-build','homestead'],['04-inventory','pack']]){
+ for(const [name,mode] of [['01-cover','cover'],['02-fishing','lake'],['03-market','market'],['04-homestead','homestead']]){
  await load('http://127.0.0.1:8080/?shot='+mode);await wait(250);
  const data=await call('Page.captureScreenshot',{format:'jpeg',quality:92,captureBeyondViewport:false});writeFileSync('screenshots/'+name+'.jpg',Buffer.from(data.data,'base64'));
  if(mode==='pack')check('Craft panel leaves campfire status unobscured',await js('document.querySelector(".craft").getBoundingClientRect().bottom<document.querySelector(".camp").getBoundingClientRect().top'));

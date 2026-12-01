@@ -1,6 +1,18 @@
 [
-  {"name":"01-cover.jpg","query":"?shot=cover"},
-  {"name":"02-night.jpg","query":"?shot=awakening"},
-  {"name":"03-build.jpg","query":"?shot=homestead"},
-  {"name":"04-inventory.jpg","query":"?shot=pack"}
+  {
+    "name": "01-cover.jpg",
+    "query": "?shot=cover"
+  },
+  {
+    "name": "02-fishing.jpg",
+    "query": "?shot=lake"
+  },
+  {
+    "name": "03-market.jpg",
+    "query": "?shot=market"
+  },
+  {
+    "name": "04-homestead.jpg",
+    "query": "?shot=homestead"
+  }
 ]
