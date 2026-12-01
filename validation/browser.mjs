@@ -2,6 +2,7 @@ import {writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {v3Cases} from './v3-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
+import {gatherFixtureCode} from './v6c-gather-fixture.mjs';
 let pages;for(let attempt=0;attempt<300;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}if(!pages?.some(p=>p.type==='page'))throw Error('Local Chromium CDP did not start');
 const page=pages.find(p=>p.type==='page');
 const ws=new WebSocket(page.webSocketDebuggerUrl);
@@ -22,11 +23,11 @@ try{
  check('World contains water and seeded resources',await js('emberwild.worldMap.water(emberwild.worldMap.riverX(1100),1100)&&emberwild.worldMap.nodes.filter(n=>n.type==="tree").length>50&&emberwild.worldMap.nodes.some(n=>n.type==="berry")&&emberwild.worldMap.nodes.some(n=>n.type==="rock")'));
  // Resource gathering through real keyboard events, then cooldown advancement.
  for(let type of ['tree','rock','berry']){
- await js(`(()=>{let s=emberwild;s.paused=true;let n=s.worldMap.nodes.find(n=>n.type==='${type}'&&n.x===${{tree:963,rock:1340,berry:945}[type]});s.player.sprite.setPosition(n.x,n.y+28);s.player.cooldown=0;window.testNode=n;window.startInv={...s.player.inv};})()`);
- for(let n=0;n<(type==='tree'?3:type==='rock'?4:2);n++){await js('emberwild.player.cooldown=0');await key('KeyE','e');await key('KeyE','e','keyUp');}
+ check(type+' has a dry unambiguous gathering fixture',await js(`(()=>{let s=emberwild;s.paused=true;window.testNode=${gatherFixtureCode(type)};window.startInv={...s.player.inv};return !!testNode;})()`));
+ for(let n=0;n<(type==='tree'?3:type==='rock'?4:2);n++){await js('emberwild.player.cooldown=0');await key('KeyE','e');await wait(70);await key('KeyE','e','keyUp');await wait(400);}
  // paused blocks actions by design; resume only for the interaction, without movement.
  await js('emberwild.paused=false');
- for(let n=0;n<(type==='tree'?3:type==='rock'?4:2);n++){await js('emberwild.player.cooldown=0');await key('KeyE','e');await key('KeyE','e','keyUp');}
+ for(let n=0;n<(type==='tree'?3:type==='rock'?4:2);n++){await js('emberwild.player.cooldown=0');await key('KeyE','e');await wait(70);await key('KeyE','e','keyUp');await wait(400);}
  check(type+' keyboard harvesting yields inventory',await js(`testNode.dead&&emberwild.player.inv.${{tree:'wood',rock:'stone',berry:'food'}[type]}>startInv.${{tree:'wood',rock:'stone',berry:'food'}[type]}`));
  }
  await js('emberwild.paused=true;emberwild.player.sprite.setPosition(1200,1135)');
