@@ -31,6 +31,13 @@ async function click(x,y){await mouse('mouseMoved',x,y);await wait(150);await mo
 async function shot(name){let r=await call('Page.captureScreenshot',{format:'jpeg',quality:88});writeFileSync('validation/playtest-shots/'+name+'.jpg',Buffer.from(r.data,'base64'));}
 async function st(){return await js('(()=>{let s=emberwild,p=s.player,d=s.daynight,r=s.rogue;return {x:Math.round(p.x),y:Math.round(p.y),hp:Math.round(p.health*10)/10,hunger:Math.round(p.hunger),inv:{wood:p.inv.wood,stone:p.inv.stone,food:p.inv.food,ember:p.inv.ember},nights:p.nights,ended:s.ended,won:s.won,paused:s.paused,day:d.day,time:Math.round(d.time*10)/10,isNight:d.isNight,fuel:Math.round(d.fuel),level:r.level,xp:r.xp,needed:r.needed,coins:r.coins,wave:r.wave,kills:r.kills,earned:r.earned,choices:r.choices.length,choiceNames:r.choices.map(c=>c.name),weapons:JSON.stringify(r.weapons),awakened:s.awakening.active,dashCd:Math.round(s.awakening.cooldown*10)/10,enemies:s.enemies.list.filter(e=>e.hp>0).length,gems:r.gems.length,npcs:s.npcs.people.length,roles:s.npcs.people.map(n=>n.role).join(","),visitor:s.npcs.visitor?s.npcs.visitor.role:null,cost:s.npcs.cost,plots:s.farming.plots.map(p=>({stage:p.stage,planted:p.planted,watered:p.watered,growth:Math.round(p.growth)})),structures:s.worldMap.structures.map(o=>o.type),pet:!!s.pets.pet,feeds:s.pets.feeds,msg:(s.hud.message||"").slice(0,90),summary:r.summary||""};})()');}
 try{
+// Optional test-only deterministic fresh-game seed for apples-to-apples reruns.
+if(process.env.PLAYTEST_SEED!==undefined){
+ const seed=Number(process.env.PLAYTEST_SEED);
+ if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('PLAYTEST_SEED must be a uint32');
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:'Math.random=()=>'+seed+'/4294967296;'});
+ console.log('PLAYTEST_SEED '+seed);
+}
 await load('http://127.0.0.1:8080/');
 console.log('PLAYTEST_MODE '+(cautious?'cautious':'aggressive'));
 await js(installDawnProbe);
