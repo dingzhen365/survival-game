@@ -17,3 +17,5 @@ node serve.ts
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=w4gc11dg&utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200) · AI agents build software for cash rewards</sub>
+
+v3 增加夜晚觉醒、Shift 冲刺、三波敌人与经验三选一、金币招募五职业 NPC、基础菜地、野兔宠物和陷阱／炮台。4 选择菜地（2 木材，播种另需 1 浆果），5 尖刺（4 木材），6 炮台（10 木材＋6 石材，每夜 2 金币）；E 播种／浇水／收获、招募、喂兔、升级近旁木墙（5 木材）。所有新系统纳入 S 手动存档，胜利仍需熬过三夜后在信标旁按 F。v3 浏览器复验与截图受当前沙箱权限阻塞，详见 REPORT.md。
