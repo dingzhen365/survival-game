@@ -56,10 +56,21 @@ async function buildKey(digit,recipe,label,isPlot){
   let before=await st();
   await keyPress(digit,digit.slice(-1));
   await wait(200);
-  let spot=await findSpot();
+  let spot=null,after=before;
+  // findSpot is dynamic already. Recheck after real pointer movement and camera
+  // follow have advanced; a previously valid screen point can map to another tile.
+  for(let attempt=0;attempt<6;attempt++){
+    spot=await findSpot();
+    if(!spot)break;
+    await mouse('mouseMoved',spot.x,spot.y);await wait(150);
+    const ready=await js('(()=>{let c=emberwild.crafting;c.position();return c.valid&&c.selected==='+JSON.stringify(recipe)+';})()');
+    if(!ready)continue;
+    await mouse('mousePressed',spot.x,spot.y);await mouse('mouseReleased',spot.x,spot.y);await wait(200);
+    after=await st();
+    if(isPlot?after.plots.length>before.plots.length:after.structures.length>before.structures.length)break;
+    console.log('BUILD_RETRY '+JSON.stringify({recipe,attempt,spot,msg:after.msg}));
+  }
   if(!spot){note(false,'real-click builds '+label,'no valid placement spot found');return false;}
-  await click(spot.x,spot.y);
-  let after=await st();
   let ok=isPlot?after.plots.length>before.plots.length:(after.structures.length===before.structures.length+1&&after.structures.includes(recipe));
   note(ok,'real-click builds '+label,'spot '+spot.x+','+spot.y+' structures '+before.structures.length+' -> '+after.structures.length+' plots '+before.plots.length+' -> '+after.plots.length);
   return ok;
