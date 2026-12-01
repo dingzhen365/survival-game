@@ -3,6 +3,7 @@ import {cautious,installDawnProbe,cautiousMove,kite,resolveGifts} from './v5-pla
 import {v6Cases} from './v6-playtest-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
 import {gatherFixtureCode} from './v6c-gather-fixture.mjs';
+import {interactionLandingCode,pressUntil} from './v6c-interaction-tools.mjs';
 import {writeFileSync,mkdirSync} from 'node:fs';
 const resultPath=process.env.PLAYTEST_MODE?'validation/playtest-'+(process.env.PLAYTEST_VERSION||'v5')+'-'+(cautious?'cautious':'aggressive')+'-results.json':'validation/playtest-v4-results.json';
 mkdirSync('validation/playtest-shots',{recursive:true});
@@ -92,10 +93,11 @@ await buildKey('Digit6','turret','ember turret',false);
 await buildKey('Digit4','plot','seed plot',true);
 let sp=await st();
 if(sp.plots.length){
-  await js('(()=>{let s=emberwild,p=s.farming.plots[0];s.player.sprite.setPosition(p.x,p.y+30);s.player.cooldown=0;})()');
-  await keyPress('KeyE','e');await wait(300);
+  const prepare=interactionLandingCode('emberwild.farming.plots[0]','plot');
+  const settle=async()=>{if((await st()).choices)await resolveGifts({js,press:keyPress,note});};
+  await pressUntil({js,press:keyPress,wait,prepare,settle,ready:'!!emberwild.farming.plots[0]?.planted',label:'sow plot'});
   let s2=await st();note(s2.plots[0]&&s2.plots[0].planted,'E sows seed in plot','planted '+((s2.plots[0]||{}).planted));
-  await js('emberwild.player.cooldown=0');await keyPress('KeyE','e');await wait(300);
+  await pressUntil({js,press:keyPress,wait,prepare,settle,ready:'!!emberwild.farming.plots[0]?.watered',label:'water plot'});
   let s3=await st();note(s3.plots[0]&&s3.plots[0].watered,'E waters plot','watered '+((s3.plots[0]||{}).watered));
 }
 let rab=await js('(()=>{let s=emberwild,v=s.npcs.visitor;let rs=s.pets.animals.filter(a=>!a.dead&&!a.tamed&&(!v||Math.hypot(a.x-v.x,a.y-v.y)>130));let r=rs[0];if(!r)return null;s.player.sprite.setPosition(r.x,r.y+30);s.player.inv.food=Math.max(s.player.inv.food,6);return {x:r.x,y:r.y};})()');
@@ -179,8 +181,7 @@ else{
   // Moving onto banked Boss XP can open another gift after the earlier drain.
   await wait(250);
   if((await st()).choices)await resolveGifts({js,press:keyPress,note});
-  await js('emberwild.player.cooldown=0');
-  await keyPress('KeyE','e');await wait(300);
+  await pressUntil({js,press:keyPress,wait,prepare:interactionLandingCode('emberwild.npcs.visitor','visitor'),ready:'emberwild.npcs.people.length>'+before.npcs,label:'recruit visitor',settle:async()=>{if((await st()).choices)await resolveGifts({js,press:keyPress,note});}});
   let after=await st();
   note(after.npcs===before.npcs+1,'E recruits wanderer ('+before.visitor+')','people '+before.npcs+' -> '+after.npcs+' coins '+before.coins+' -> '+after.coins+' cost '+before.cost);
   note(after.coins===before.coins-before.cost,'recruit deducts exact cost','');
