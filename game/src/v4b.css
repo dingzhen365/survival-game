@@ -1,0 +1,6 @@
+.gifts button[data-rarity="uncommon"] {border-color:#79b4ec}
+.gifts button[data-rarity="rare"],.gifts button[data-rarity="epic"] {border-color:#d29bff;box-shadow:inset 0 0 22px #905b8f55}
+.gifts button[data-rarity="curse"] {border-color:#eaa38b;background:#412c3b}
+.home button {font:inherit;color:#ffe5b2;background:#203d39;border:1px solid #8ba88a;cursor:pointer;margin:2px;padding:3px}
+.home small {display:block;max-height:172px;overflow:auto}
+.progress small {display:block;max-width:270px;line-height:1.5}

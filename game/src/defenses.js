@@ -3,8 +3,9 @@ EW.Defenses=class {
  constructor(s){this.s=s;this.shots=[];}
  maintain(){
   for(let o of this.s.worldMap.structures.filter(o=>o.type==='turret')){
-   o.powered=this.s.rogue.coins>=2;
-   if(o.powered)this.s.rogue.coins-=2;
+   let upkeep=Math.max(0,2-(this.s.supportCards?.stats.upkeep||0));
+   o.powered=this.s.rogue.coins>=upkeep;
+   if(o.powered)this.s.rogue.coins-=upkeep;
    o.sprite.setTint(o.powered?0xffffff:0x68736b);
   }
  }
@@ -34,11 +35,11 @@ EW.Defenses=class {
   for(let o of s.worldMap.structures){
    o.clock=Math.max(0,(o.clock||0)-dt);
    if(o.type==='turret'&&o.powered&&s.daynight.isNight&&o.clock===0){
-    let e=s.enemies.nearest(o,310);
+    let e=s.enemies.nearest(o,310*(1+(s.supportCards?.stats.range||0)));
     if(e){this.shoot(o,e,24,0xffc767);o.clock=.85;}
    }
    if(o.type==='spikes'&&o.clock===0){
-    for(let e of s.enemies.list)if(e.hp>0&&EW.distance(o,e)<44)s.enemies.hit(e,9);
+    for(let e of s.enemies.list)if(e.hp>0&&EW.distance(o,e)<44+(s.supportCards?.stats.trapRange||0))s.enemies.hit(e,9);
     o.clock=.45;
    }
    if(o.type==='wall'&&o.hp>0){
