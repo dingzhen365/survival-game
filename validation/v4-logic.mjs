@@ -67,6 +67,24 @@ check('S overwrites old save during level-up choices and restores latest nights 
   s.ended=true;key();assert.equal(writes,2);s.ended=false;s.pendingSave=saved;key();assert.equal(writes,2);
  }finally{context.localStorage=storage;}
 });
+check('Workbench retains weapon button nodes across renders and click crafts sling at exact cost',s=>{
+ // Isolate the shipped weapon HUD adapter with DOM service doubles. No mouse evidence.
+ let menuChild=null,creates=0,clickHandler;
+ let menu={querySelector(){return menuChild;},appendChild(div){menuChild=div;}};
+ let root={querySelector(selector){return selector==='.craft'?menu:null;},addEventListener(type,fn){if(type==='click')clickHandler=fn;}};
+ let adapter={EW:{Player:class {},NPCs:class {},Roguelike:class {},Enemies:class {},HUD:class {render(){}},Save:{snapshot(){},restore(){}},initV3(){},updateV3(){}},document:{createElement(){creates++;return {dataset:{},remove(){menuChild=null;}};}}};
+ vm.createContext(adapter);vm.runInContext(readFileSync('game/src/weapons.js','utf8'),adapter,{filename:'weapons.js'});
+ locate(s,1100,1015);s.player.inv.wood=s.player.inv.stone=100;
+ s.hud.root=root;adapter.EW.initV3(s);let hud={s,root};
+ adapter.EW.HUD.prototype.render.call(hud,true);let held=menuChild;
+ assert.match(held.innerHTML,/data-weapon="craft:sling"/);
+ for(let i=0;i<20;i++)adapter.EW.HUD.prototype.render.call(hud);
+ assert.equal(menuChild,held);assert.equal(creates,1);
+ clickHandler({target:{closest(){return {dataset:{weapon:'craft:sling'}};}}});
+ assert.equal(s.rogue.weapons.sling,1);assert.equal(s.player.inv.wood,94);assert.equal(s.player.inv.stone,98);
+ adapter.EW.HUD.prototype.render.call(hud,true);assert.notEqual(menuChild,held);
+ let updated=menuChild;adapter.EW.HUD.prototype.render.call(hud);assert.equal(menuChild,updated);
+});
 check('Spitters start at night 1 wave 2 and night 2 wave 1',s=>{s.daynight.isNight=true;s.rogue.spawnWave(1);assert.ok(s.enemies.list.every(e=>e.kind!=='spitter'));clear(s);s.rogue.spawnWave(2);assert.ok(s.enemies.list.some(e=>e.kind==='spitter'));clear(s);s.daynight.day=2;s.rogue.spawnWave(1);assert.ok(s.enemies.list.some(e=>e.kind==='spitter'));});
 check('Timber stone and both reinforced walls block traveling spit',s=>{for(let type of ['wall','stonewall','reinforcedwall','reinforcedstone']){locate(s,1400,1000);let o=s.worldMap.addStructure(type,1250,1000);let before=s.player.health,blocked=s.ranged.blocked;s.ranged.fire({x:1100,y:1000});for(let i=0;i<50;i++)s.ranged.update(.05);assert.equal(s.player.health,before);assert.equal(s.ranged.blocked,blocked+1);o.sprite.destroy();s.worldMap.structures=s.worldMap.structures.filter(v=>v!==o);}});
 check('Spitters telegraph before firing; dash dodges projectile damage',s=>{locate(s,1900,1700);s.daynight.isNight=true;let e=s.ranged.make(s.enemies.spawn(1800,1700));e.spitClock=0;s.ranged.update(.2);assert.ok(e.windup>0);assert.equal(s.ranged.fired,0);s.ranged.update(.5);assert.equal(s.ranged.fired,1);clear(s);s.ranged.shots=[];s.awakening.sync();assert.ok(s.awakening.dash());let hp=s.player.health;s.ranged.fire({x:1890,y:1700});s.ranged.update(.02);assert.equal(s.player.health,hp);s.player.hurt=0;s.ranged.fire({x:1890,y:1700});s.ranged.update(.02);assert.equal(s.player.health,hp-8);});
