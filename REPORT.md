@@ -469,3 +469,46 @@ a495e99 — 外部试玩支持测试专用固定种子。
 - `bash validation/run-v6.sh all`（diag/ecology/awakening/aggressive/cautious），确认招募加人且精确扣款、成熟作物+3food、实际点击篝火成功、后半段v6行为/存档/旧档/10个截图路由都执行、无JS异常和外部请求。
 - 单独保存两档的 `NIGHT_PROBE`；再用 `PLAYTEST_SEED=82731 bash validation/run-v6.sh cautious` 和aggressive进行受控复跑。若要与v5浏览器对照，在外部单独的760b0ba工作副本中接入相同观察器/控制器，不能改此目录真实.git或把Node数据当浏览器证据。帧率/输入延迟归因必须基于这些实际观测。
 - 本轮未处理其他旧试玩预期与v6劳动喂食/切令机制的潜在不匹配；如仍报旧worker断言，先诊断，不能默默豁免。打包、push、make.fun提交继续由外部代理负责，本轮没有执行。
+
+## v6c 测试侧修复交接（2026-12-02 02:08 CST 前完成验证）
+
+本轮基线为 `.v6-history.git` 的 `0cc155e`。所有增量提交仅使用该历史库和明确文件路径。**game 目录改动为 0 行**，未改采集、烹饪、喂食、交互优先级、收益或夜一平衡；没有操作真实 `.git`、push、提交 make.fun 或构建 bundle。README 未改，两个禁止读取的许可文件未直接读取。没有尝试启动浏览器/serve.ts，截图仍是旧 v5 的四张。
+
+1. **厨房漏点：修复测试，游戏不动。** 已读取 `validation/v6-browser.log` 的三行 WATER_PROBE：按钮滚动后 top=480.89，实际点击 y=448.89，selected 保持 auto；之后 E 煮 meal、coal 1→0、rawWater 不变。`validation/v6-browser.mjs:2、8–10、69` 接入新 `v6c-pointer.mjs`：先 instant 滚动，再每 50ms 重新查询当前 DOM/矩形，连续两次稳定才按当前中心点派发真实鼠标事件；最多 12 次，目标缺失/越界/不稳定明确失败。烧水前另外断言 selected===water；原 dish/cook/rawWater/coal 四个严格断言及 WATER_PROBE 保留。新测试模拟滚动和 32px 布局位移，验证点击新中心 y=492.89，以及三种失败边界，4/4。
+
+2. **浏览器树检查：固定节点夹具与随机地图不匹配。** `browser.mjs` 首次 load 是普通新游戏，实际使用随机种子，不是固定 cover。Node 按旧坐标 (963,1075)、落点 y+28、3 次 E 检查 300 个种子，其中 19 个未采完指定树；如种子 15 实际更近的是 (947.83,1126.39) 浆果，种子 25 更近的是 (943.23,1104.79) 另一棵树。固定树本身仍在，不能据此认定游戏采树坏了。`validation/browser.mjs:5、25–32` 改用新 `v6c-gather-fixture.mjs` 动态选干地落点，要求该节点确为最近节点，并避开会先接走 E 的箱子/厨房/工作台/访客/地块/采种等目标；原“节点耗尽且库存增加”断言保留。真实键按住 70ms，键间等待 400ms；冷却仍按原测试惯例清零，未把无等待猜定为唯一根因。
+
+3. **两档岩石/浆果失败：已用实际种子复现箱子抢 E。** 从 NIGHT_PROBE 读得 aggressive=555365197、cautious=302183639。原 gather 已经直接传送，不是走不过河：两种种子都选中 rock=(1340,1210)、berry=(1285,1130)，落点 y+28 在初始箱子 (1275,1230) 的 77px 范围内，地面无水，E 打开/关闭箱子，节点 HP 不变。旧 Kitchen 包装优先于普通采集，这是测试选点歧义。`validation/playtest-v4.mjs:5、51–59` 复用动态安全落点，保留真实 E、增加键间等待，并打印 GATHER_PROBE（种子/目标/玩家坐标/距离/HP/耗尽/升级卡/消息）；断言还要求所选节点确实耗尽。新采集回归 30/30：8 个种子×3 类精确收益、2 个固定树反例、4 个实际种子箱子反例。
+
+4. **激进招募/浇水：测试调整接近方向并有限重试。** aggressive 实际 day-2 访客为 (1296.4108,1198.4277)，原落点 (1296.4108,1208.4277) 离箱子仅 30.39px；连续 E 四次仍无法招募，只反复切箱子。cautious 访客 (1344.8626,1124.5703) 旁无此干扰，一次即可招募。由此不能只盲加 E 次数，也没有证据要修改 V6 植被让位逻辑。新增 `v6c-interaction-tools.mjs` 从目标周围 10/35/60px 干地找接近点，避开箱子/工作台/信标及更近 V6 目标；不清场、不移动地块/访客（旧测试既有的信标旁访客搬移保留）。`playtest-v4.mjs:6、95–101、184` 对播种/浇水/招募按状态检查后发送真实 E，等待 400ms，最多 8 次，成功立即停；遇新升级卡走原真实选卡流程。INTERACTION_PROBE 记录每次尝试与消息。新回归 7/7，包括实际两档精确扣 10 金、近箱地块浇水、草采完后第二次 E 浇水、上限和成功后不多按。
+
+5. **v4 白天经济夹具：补食物还不够，另有箱子和职业任务差异。** 原两条用例在 v6 都新建第二个箱子，但劳动系统使用 `kitchen.chest` 返回的第一个家用箱子；后者空食物，NPC 全 hungry。V6 的 Mage/Archer/Warrior 白天默认 guard 不产币，Farmer 每次工作要积累 28/1.5 秒，Artisan 当前产物为箱中矿物，不再自动赠 2 parts。新 `v6c-worker-cases.mjs` 复用真实家用箱子：上限用例备 5 食物，给 5 种职业明确安排可生产的 fish 任务并放在真实工作点，各 work 100 次，仍严格要求箱中恰 10 金、玩家 0 金、每人 fed 且 income===2；生产用例备 2 食物，Farmer 工作累计 20 秒、Artisan 6×8 秒在真实矿点工作，检查 watered、ore≥2、无免费 sword、parts 保持 v6 初值、食物恰耗 2。legacy 无 labor 分支保留原 parts===2 和工作规则。`v4-cases.mjs:2、13–14` 仅接线，并打印 WORKER_INCOME/PRODUCTION_PROBE。
+
+   走查还复现了后续 `v3-cases.mjs` 的旧劳动断言：改为 v6 喂饱后 Artisan 采矿、Farmer 播种浇水→自然生长→收获进箱子的完整闭环；夜间三战斗职业夹具备 3 食物。legacy 分支仍验证旧规则。另 `browser.mjs:21、74` 把 New Game 建筑数写死为 5 改为与首次新游戏建筑种类清单严格比较，兼容 v6 初始箱子。劳动新回归 13/13，包含实际 cover 入口及 3 个缺粮负对照。未用“给玩家初始 2 parts”掩盖错误期望；最终测试从真实初值 0 开始。
+
+6. **夜一数值保持不动。** 本轮没有修改任何 game 文件，未扩展 v6-interaction/植被规则，也未重调战斗/回血。之前同地形 9 组对照结论保留，本轮没有重跑并冒称新增对照证据。
+
+最终沙箱验证可复跑 `bash validation/run-v6c-logic.sh`，原始输出保存为 `validation/v6c-logic.log`。本轮完整运行 exit=0：game JS `node --check` **49/49**、validation mjs 语法 **40/40**、`static.mjs --source-only` 通过（58 game 文件、1,452,138 字节、54 引用；未校验 out 产物）、v6-logic **25/25**、v4-logic **72/72**、v6b-interaction **13/13**、v6b-kitchen **5/5**、v6c-pointer **4/4**、v6c-gather **30/30**、v6c-interaction **7/7**、v6c-workers **13/13**。DOM/Phaser/物理为服务替身的测试不是浏览器命中或实机可达性证据。已有外部失败日志和 browser/playtest 结果未改写成“通过”；工作区原有结果文件变更未混入修复提交。
+
+本轮功能提交（每行一个 hash；最终验证/交接提交见 codex-last-message.txt）：
+
+11e3576 — 滚动稳定后重测矩形点击厨房配方。
+d67a4ba — 浏览器套件动态选择无歧义采集节点。
+13c7fc2 — 试玩采集避开箱子并记录落点证据。
+5721e46 — 招募/地块选择接近方向，按状态有限重试 E。
+a1dc634 — 喂饱劳动夹具并观察实际家用箱子。
+ae4fe8a — V6 Artisan 保持 parts 初值，避免旧赠零件预期。
+5efb0b6 — 后续旧浏览器劳动用例和初始建筑清单兼容。
+2843c24 — 保留固定树反例及真实 cover 劳动入口回归。
+
+### 外部代理/04:30 唤醒续跑清单
+
+本轮已完成上述测试修复，未完成的是**沙箱外浏览器确认和新截图**，原因是本会话按约定不启动受限浏览器/监听服务器。新故障须先读探针，不能以 Node 通过替代外部通过，也不要调夜一数值。
+
+1. `bash validation/run-v6.sh diag`：必须执行完厨房及后续 v6 用例，核对 WATER_PROBE selected=water、点击中心在当前矩形内、dish=water/cook=2/rawWater=0/coal=0，保留零 JS 异常/外部请求检查。
+2. `bash validation/run-browser.sh`：确认树/石/浆果都真实 E 耗尽，New Game 和全部 v3/v4 用例执行到底；同时执行 runner 内 awakening/ecology。浏览器总检查数新增了 3 个选点检查，不应写死旧总数。
+3. `bash validation/run-v6.sh aggressive`：保存 GATHER_PROBE、INTERACTION_PROBE、WORKER_*_PROBE、NIGHT_PROBE；核对招募 +1 人且只扣一次精确价格、浇水后作物继续自然成长，经济上限仍严格 10。
+4. `bash validation/run-v6.sh cautious`：同样全量执行、保留证据。可另用 `PLAYTEST_SEED=555365197` / `302183639` 复现本轮实际失败种子，或按 v6b 清单用 82731 做受控夜一对照。随机种子与测试等待改变会影响实际夜一结果，不能据此改平衡。
+5. `node validation/static.mjs --source-only`。四张截图必须由当前 v6c 重新导出，确认 1280×720、各≤256KiB；旧 v5 图不能算新验证。外部代理按既有流程自行构建重复产物后，再跑完整 `node validation/static.mjs` 检查 out/dossier 一致性。打包、make.fun 提交、push 继续留给外部代理，本会话未执行。
+
+若仍失败：保存失败种子、玩家/目标精确坐标、距离、HP/状态、当前消息、升级卡数和实际指针命中。若 INTERACTION_PROBE 根本没出现，先检查是否找不到安全接近点；若节点 HP 不减，先看附近箱子/工作台等旧交互，而非修改采集游戏逻辑。
