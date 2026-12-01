@@ -22,7 +22,13 @@
   }
   cycle(){let ids=Object.keys(EW.Crops);this.selected=ids[(ids.indexOf(this.selected)+1)%ids.length];this.s.message('Selected '+EW.Crops[this.selected].name+' · C next seed · E sow / Farmer trade (2 gold)');}
   draw(){for(let p of this.spots){let c=EW.Crops[p.crop],available=p.day!==this.s.daynight.day&&(!c.night||this.s.daynight.isNight);p.art.clear();p.label.setVisible(available);if(!available)continue;p.art.fillStyle(0x366741).fillEllipse(p.x,p.y,36,14);p.art.fillStyle(c.color).fillCircle(p.x-8,p.y-12,6).fillCircle(p.x+6,p.y-17,7);if(c.night)p.art.lineStyle(2,0xc5e9ff,.6).strokeCircle(p.x,p.y-12,22);}}
-  forage(){let s=this.s,p=this.spots.find(p=>EW.distance(p,s.player)<60&&p.day!==s.daynight.day&&(!EW.Crops[p.crop].night||s.daynight.isNight));if(!p)return false;p.day=s.daynight.day;let k='seed_'+p.crop;s.player.inv[k]=(s.player.inv[k]||0)+2;s.player.gathered++;s.message('Foraged '+EW.Crops[p.crop].name+' · +2 seeds · harvest returns 1');this.draw();return true;}
+  forage(){
+   let s=this.s,p=null,d=60;
+   for(let spot of this.spots){let v=EW.distance(spot,s.player);if(v<d&&spot.day!==s.daynight.day&&(!EW.Crops[spot.crop].night||s.daynight.isNight)){p=spot;d=v;}}
+   if(!p)return false;
+   // Let an equally close or closer live resource keep the original E interaction.
+   let node=s.worldMap.nearest?.(s.player);if(node&&EW.distance(node,s.player)<=d)return false;
+   p.day=s.daynight.day;let k='seed_'+p.crop;s.player.inv[k]=(s.player.inv[k]||0)+2;s.player.gathered++;s.message('Foraged '+EW.Crops[p.crop].name+' · +2 seeds · harvest returns 1');this.draw();return true;}
   trade(){let s=this.s;if(s.farming.nearest(s.player)||s.worldMap.nodes?.some(n=>!n.dead&&n.type==='ore'&&EW.distance(n,s.player)<80)||s.worldMap.structures?.some(o=>['wall','stonewall','reinforcedwall','reinforcedstone','kitchen','bed','chest','beacon'].includes(o.type)&&EW.distance(o,s.player)<85)||s.npcs.visitor&&EW.distance(s.npcs.visitor,s.player)<75)return false;if(s.daynight.isNight||!s.npcs.people.some(n=>n.role==='Farmer'&&EW.distance(n,s.player)<70))return false;if(s.rogue.coins<2){s.message('Farmer seed trade · need 2 gold · C changes seed');return true;}s.rogue.coins-=2;let k='seed_'+this.selected;s.player.inv[k]=(s.player.inv[k]||0)+2;s.message('Farmer · +2 '+EW.Crops[this.selected].name+' seeds · -2 gold');return true;}
  };
  const create=EW.Farming.prototype.create;EW.Farming.prototype.create=function(x,y,state={}){return create.call(this,x,y,{crop:'berry',...state});};

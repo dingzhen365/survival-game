@@ -349,3 +349,27 @@ External agent must rerun against this exact committed source:
 3. `bash validation/run-browser.sh`
 
 Confirm ordinary no-shot startup reaches gameReady, zero JS exceptions/external requests, and the required full-playthrough results. Browser execution, real input, screenshots and external pass results are not claimed by this sandbox session. No browser/server was launched, no push or competition submission performed. Generated validation logs/JSON and session/history metadata are excluded from the incremental commit.
+
+## v5e · E 键采集抢占资源节点修复（2026-12-01）
+
+外部原始浏览器套件在第 2 项失败，后续检查未运行；失败原文：
+```
+AssertionError [ERR_ASSERTION]: tree keyboard harvesting yields inventory
+    at check (file:///data/home/makefun/survival/validation/browser.mjs:17:52)
+    at file:///data/home/makefun/survival/validation/browser.mjs:30:2
+```
+
+根因：v5-crops 的 Player.interact 包装器在原交互链之前调用 forage；旧 forage 只找 60px 内首个当日可采点，不比较资源距离。固定树 (963,1075)、玩家 (963,1103) 相距 28px，附近辣椒点也在范围内，首下 E 被采集消耗，三下只能砍树两下。外部诊断所报树 hp 3→1、木材 18→18、最后消息 `Foraged 辣椒 Pepper · +2 seeds · harvest returns 1` 与源码相符。
+
+本轮唯一运行时代码修改在 game/src/v5-crops.js 的 forage：选择 60px 内最近的有效采集点，调用现有 worldMap.nearest 比较最近存活资源节点；节点更近或同距时返回 false，交回原 E 交互链。现有 nearest 同时覆盖树、石、浆果和矿石，不另建距离/存活规则。每日一次、+2 种子、夜间蘑菇、采集距离、冷却、资源采收和全部数值均保留；没有新增功能。
+
+新增 validation/v5-interaction-unit.mjs 使用现有真实游戏类、普通启动入口及 main.js 注册的 KeyE 回调，仅替换 Phaser/DOM 服务。在修复前运行，该测试首先复现首下 E 后树 hp 仍为 3（预期 2）；修复后 9/9 通过：固定树三次 E 每下减血、最终死亡并 +5 木材且辣椒未采；更近的树/石/浆果优先；更近采集点优先；多个采集点按最近有效点选择；同距资源优先；无存活节点时每日采集 +2 且次日恢复；蘑菇夜间限制与冷却不变。
+
+沙箱内验证全部通过：
+- `node --check game/src/v5-crops.js`、`node --check validation/v5-interaction-unit.mjs`。
+- `node validation/v5-interaction-unit.mjs`：新增交互 9/9，导入原逻辑套件 72/72。
+- `node validation/v4-logic.mjs`：72/72。
+- `node validation/v5-continuity-unit.mjs`、`node validation/v5-ecology-unit.mjs`、`node validation/v5-kitchen-scroll-unit.mjs`、`node validation/v5-startup-unit.mjs`：全部通过。
+- `node validation/static.mjs`：通过；game 1,392,116 字节，42 个本地引用，低于 48MiB，未发现禁用动态执行或外部源引用。既有打包产物未重建，不能视为包含本轮源码。
+
+外部代理仍需对本次提交重跑 **`bash validation/run-browser.sh` 全量**，不能只跑失败项；确认树键盘采集及后续全部检查。按用户提供的外部结果，修复前版本激进/谨慎试玩均已 69/69（黎明 HP 71.39/76.21），这不是本会话执行的结果，也不证明本次变更后的结果。本轮改变 E 交互链路，应再跑 `bash validation/run-v5.sh aggressive` 和 `bash validation/run-v5.sh cautious`，确认完整试玩、零 JS 异常/外部请求及生存指标；建议同时复核 `bash validation/run-v5.sh ecology` 的真实采集输入。本轮未启动浏览器或试玩，不声称任何沙箱外验证通过。仅增量提交运行时修复、新测试和本报告；日志/JSON/历史元数据不纳入提交；没有 push 或比赛提交。
