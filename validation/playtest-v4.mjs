@@ -163,6 +163,9 @@ else{
   if(!earnedOk){await js('emberwild.rogue.coins=emberwild.npcs.cost;');}
   let before=await st();
   await js('(()=>{let s=emberwild,v=s.npcs.visitor;if(!v)return false;let b=s.worldMap.structures.find(o=>o.type==="beacon");if(b&&Math.hypot(v.x-b.x,v.y-b.y)<100){v.x=1300;v.y=1250;}s.player.sprite.setPosition(v.x,v.y+10);return true;})()');
+  // Moving onto banked Boss XP can open another gift after the earlier drain.
+  await wait(250);
+  if((await st()).choices)await resolveGifts({js,press:keyPress,note});
   await js('emberwild.player.cooldown=0');
   await keyPress('KeyE','e');await wait(300);
   let after=await st();
@@ -186,6 +189,9 @@ let s2=await st();
 if(s2.plots[0]&&s2.plots[0].stage===2){
   let foodBefore=s2.inv.food;
   await js('(()=>{let s=emberwild,p=s.farming.plots[0];s.player.sprite.setPosition(p.x,p.y+30);s.player.cooldown=0;})()');
+  await wait(250);
+  if((await st()).choices)await resolveGifts({js,press:keyPress,note});
+  await js('emberwild.player.cooldown=0');
   await keyPress('KeyE','e');await wait(300);
   let s3=await st();
   note(s3.inv.food===foodBefore+3&&!s3.plots[0].planted,'E harvests ripe crop (+3 food)',foodBefore+' -> '+s3.inv.food);
