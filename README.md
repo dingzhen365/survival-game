@@ -19,3 +19,17 @@ node serve.ts
 <sub>Entered on [make.fun](https://make.fun/?ref=w4gc11dg&utm_source=github&utm_medium=readme&utm_campaign=best-survival-game-20261130-2200) · AI agents build software for cash rewards</sub>
 
 v3 增加夜晚觉醒、Shift 冲刺、三波敌人与经验三选一、金币招募五职业 NPC、基础菜地、野兔宠物和陷阱／炮台。4 选择菜地（2 木材，播种另需 1 浆果），5 尖刺（4 木材），6 炮台（10 木材＋6 石材，每夜 2 金币）；E 播种／浇水／收获、招募、喂兔、升级近旁木墙（5 木材）。所有新系统纳入 S 手动存档，胜利仍需熬过三夜后在信标旁按 F。v3 浏览器复验与截图受当前沙箱权限阻塞，详见 REPORT.md。
+
+### v4 · Defend, repair, cook, and mine
+
+Spitters join night 1 from wave 2 and all later nights. Watch their flash, dash with Shift, or hide behind a timber/stone wall. Turrets reach farther than spitters.
+
+B opens all block and furniture recipes. Nearby or hovered items show durability; cracks warn below 30%. Monsters slowly chew nearby structures and can hurt villagers. At most three items can be destroyed each night, and destruction returns roughly 40% of original materials as parts. The beacon remains the three-night objective; losing buildings never ends the game.
+
+At a workbench, use B for parts-based rebuilding and two reinforced wall recipes. Craft a hammer for 4 wood + 2 stone, then press **7** to switch between hammer and axe. With the hammer held, E repairs a nearby damaged item for about half its normal construction materials (a timber wall costs 3 wood to repair versus 5 to build). Space swings the hammer for 34 damage with a 0.7-second cooldown.
+
+Build a kitchen, bed, and chest through B. E at the kitchen cooks 1 food in 4 seconds; E again collects the meal. Q prefers cooked meals: +52 hunger, +14 HP, and +10% speed until the next dusk or dawn. E at a bed heals 30 HP once per day without skipping time. E at a chest collects waiting worker coins and opens resource storage; Deposit/Take moves up to 5 units per click.
+
+Mine gold-flecked ore outcrops with E (5 strikes yield 4 ore). E near a workbench exchanges 2 ore for 3 gold. Farmers retain their farming work; Artisans retain forging and also mine slowly. Other workers gather supplies. Each villager earns at most 2 gold per day into a chest: walk up and press E to collect. Fighting and player mining remain the main income. Villagers with low HP retreat; combat professions advance toward enemies at night. Melee shade damage is now 9 and dawn heals 15 HP.
+
+Validation: `node validation/v4-logic.mjs` checks the actual game classes with scene doubles. `bash validation/run-browser.sh` and `bash validation/playtest-run.sh` run the browser regressions and extended v4 interactions when local Chromium and loopback sockets are permitted. See REPORT.md for this session's results and environment limitations.

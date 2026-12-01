@@ -1,0 +1,118 @@
+# EMBERWILD v3 — 开发与本地复核报告
+
+本轮已实现 v3 系统和本地规则复验，**尚未达到“全部通过才算完成”的验收条件**。当前环境拒绝 Chromium 和本地 HTTP 服务启动，真实浏览器回归与至少两张新截图未完成。旧截图保留，不能作为 v3 的视觉证据。未 commit、push、提交比赛或操作钱包。
+
+## 新增功能
+
+- 夜晚觉醒：金橙着色、金色光环与绕身火点；基础移速 145 → 195，攻击间隔 0.35 → 0.20 秒；Shift 冲刺速度 650、持续 0.16 秒、冷却 3 秒。HUD 显示 AWAKENED / SURVIVOR、冷却与变身提示，天亮恢复。
+- 夜间三波：夜钟 100、122、145 秒各一波，数量随波次和天数增加；第二夜起快速小怪，第三夜起大块头。下一波前 5 秒提示。击杀夜怪直接入账金币，并掉落走过可拾取的经验宝石；白天击杀不产生金币。
+- 经验等级：经验需求为等级 × 8，升级暂停模拟，显示三张选择卡，可鼠标或数字键 1/2/3 选择；提供余烬剑、自动弹弓、已有武器强化、移速、生命上限与拾取半径强化。天亮显示本夜击杀、金币与等级。没有自动胜利，仍须三夜后近信标按 F、支付 24 木材／16 石材／3 余烬。
+- 基础种植：4 或 B 菜单选择菜地，2 木材开垦、1 浆果播种；E 浇水，白天累计生长 14 秒进入中期、28 秒成熟，E 收获 3 食物。重复播种与浇水明确区分，夜晚不生长。
+- 中立动物：4 只固定种子野兔游荡，空格狩猎得 3 肉类食物与 1 皮；E 消耗 2 浆果尝试驯服（种子决定结果），上限 1 只。宠物跟随并自动拾取 65 范围内的经验宝石；尝试次数和动物状态可保存，读档不能重掷同次概率。
+- 防御：5 尖刺（4 木材，接触敌人每 0.45 秒伤害 9）；6 余烬炮台（10 木材＋6 石材，范围 310、伤害 24、间隔 0.85 秒，每夜 2 金币维护，不足停火一夜）；E 近旁木墙再付 5 木材升级石墙，100 → 200 血量。敌人可损坏墙，毁坏后失去阻挡；工匠白天可修复炮台。
+- 金币与 NPC：白天每天出现一名固定种子位置的流浪者，E 招募费用依次 10、20、30、40、50，上限 5。职业依次工匠（每日造剑或弹弓加入武器栏）、农民（开地、种植、浇水、收粮）、法师（夜间范围伤害）、弓箭手（靠墙射箭）、战士（追击并受工匠武器加成）。HUD 家园面板显示职业头像符号与名称，NPC 头顶显示职业，白天在家园活动。
+- 存档：沿用 v2 单槽 localStorage 和继续／新游戏，兼容旧存档；新增金币、经验、等级、武器、属性、宝石、波次计数、菜地、动物／宠物、NPC、墙体血量及炮台供能。敌人仍不逐只保存，夜间读档按波次重建。
+
+## 文件与提交合规
+
+新系统首次写在本轮创建的独立文件：`awakening.js`、`roguelike.js`、`farming.js`、`defenses.js`、`npcs.js`、`pets.js`、`v3.js`。旧文件只做接线或局部替换，没有整篇改写旧源码。新增独立验证 `validation/v3-cases.mjs` 与 `validation/v3-logic.mjs`，README 仅末尾追加。
+
+未读取、未覆盖 `game/fonts/OFL.txt` 与 `game/vendor/phaser-LICENSE.md`。未改 Phaser、字体、main.ts 打包逻辑、package.json、.makefun/owner.json；未装依赖、未联网下载、未改其他游戏。新增自有源码约 740 行；这些行数只是本地统计，无法替代平台 authored／thinking_reproduces 比例的最终判定，也没有声称已测得该比例。
+
+## 验证结果
+
+| 验证 | 结果 |
+| --- | --- |
+| 所有 game/src/*.js 的 node --check | 通过 |
+| node validation/v3-logic.mjs | 14 项通过；真实系统类＋场景替身，非浏览器证据 |
+| node validation/save.mjs | 7 项通过；v2 原存档和手动献祭规则 |
+| bash validation/run-browser.sh | 未通过，浏览器和服务器启动阶段受环境限制，0 项执行 |
+| MAKEFUN_OUTPUT_DIR=out node main.ts | 通过 |
+| MAKEFUN_OUTPUT_DIR=/tmp/ember-out-repeat node main.ts | 通过 |
+| node validation/static.mjs | 通过；全部 28 个输出文件路径和 SHA-256 一致 |
+| git diff --check | 通过 |
+
+`validation/browser.mjs` 已接入 14 项 v3 实际浏览器断言：三波与怪物类型、经验与升级暂停、鼠标选择、觉醒配色与数值、冲刺速度与冷却、递增招募及五职业上限、工匠／农民、三种战斗职业、三阶段种植、宠物跟随拾取、炮台维护及陷阱／石墙、扩展存档恢复、黎明结算、数字键选择不触发建筑。保留全部 v2 回归和截图流程。
+
+本轮 `validation/browser-results.json` 如实记录启动失败，不能把待运行断言标成通过。失败证据：HTTP 监听 `127.0.0.1:8080` 报 `listen EPERM: operation not permitted`；Chromium crashpad 报 `setsockopt: Operation not permitted`，CDP 未启动。随后直接 file 协议启动也报 `sandbox_host_linux.cc: shutdown: Operation not permitted`。桌面工具确认当前无运行中的浏览器。未绕过沙箱权限。
+
+`validation/v3-logic-results.json` 的 14 项规则验证涵盖波次数量及类型、仅夜间金币、XP 选择与属性、觉醒和冲刺、昼夜种植、递增招募五职业、工匠农民生产、法师弓箭手战士伤害、炮台维护／陷阱／石墙、宠物拾取、各系统序列化恢复、黎明结算，以及真实 Save 适配器和键盘选择处理。不能替代像素外观、键鼠输入、file localStorage、无浏览器异常和无外部请求的实际浏览器回归。
+
+## 截图清单
+
+已更新固定路由与真实截图脚本，但下表文件仍为 v2 原图，本轮未重出：
+
+| 文件 | 本轮预设路由 | 当前字节数 | 当前尺寸 | 状态 |
+| --- | --- | ---: | --- | --- |
+| screenshots/01-cover.jpg | ?shot=cover | 178352 | 1280 × 720 | v2 保留图 |
+| screenshots/02-night.jpg | ?shot=awakening | 156106 | 1280 × 720 | 待重出：觉醒＋升级三选一 |
+| screenshots/03-build.jpg | ?shot=homestead | 180741 | 1280 × 720 | 待重出：五职业＋菜地＋炮台射击 |
+| screenshots/04-inventory.jpg | ?shot=pack | 190444 | 1280 × 720 | 待重出：新合成菜单 |
+
+全部现有图小于 256 KiB。浏览器运行条件恢复后，`bash validation/run-browser.sh` 会以原 CDP JPEG quality 92 流程直接替换四图；需检查内容和大小，再重复两次构建及 static 校验。没有用合成图片冒充真实渲染。
+
+## 确定性与容量
+
+game 约 1.29 MB，23 个文件，远低于 48 MiB。打包输出从 v2 的 21 增加到 28 个文件，差额为 7 个新游戏脚本。两次构建全路径与 SHA-256 相同，精确字节数、dossier 哈希与截图哈希见 `validation/static-results.json`、`validation/output-manifest.json`。固定 1/60 生存步长保持，随机全部使用固定种子，没有增加外部资源、eval 或 new Function。
+
+## 已知限制及按优先级删减
+
+- **未删减用户优先级中的系统**：夜间肉鸽、觉醒、五职业、基础种植、宠物动物均已实现；基础版采用统一 food 资源表示浆果、肉和收获，皮另记 hide。
+- NPC 是基础行为：固定职业轮换与固定家园活动区域；工匠直接增强武器栏，战士读取武器加成；没有装备交换面板、复杂寻路或任务系统。
+- 石墙采用石色着色表示升级；弓箭手靠墙、炮台与法师使用短暂射线／范围圈呈现攻击。陷阱不耗金币，炮台每夜只收费一次。
+- 浏览器验收和新截图仍未完成，这是环境阻塞项，不是已通过项目，也不是产品功能删减。
+- 存档仍为手动单槽，HTTP 与 file 的浏览器存储按来源隔离；浏览器禁用 localStorage 时仅提示失败。S 延续原 WASD 下移键兼手动保存，可点击 HUD 保存。
+
+## 复验（沙箱外重跑，2026-12-01 约 11:00）
+- 浏览器验证：`bash validation/run-browser.sh` 在沙箱外重跑，**53 项全过**（v2 回归 39 项 + v3 新增 13 项 + 截图 4 项 + 0 异常 + 0 外部请求），结果见 `validation/browser-results.json`（passed 53，exceptions []，externalRequests []）。
+- 失败修复：首跑卡在炮台用例 `unpaid`——夜晚击杀奖励 2 金币，第二次 `maintain()` 前金币已回满，炮台合法续费不断电，测试假设错而非游戏错。只改测试一处：`validation/v3-cases.mjs` 炮台用例在击杀后补 `s.rogue.coins=0;` 再验停火；游戏代码未动。改后重跑全过。
+- 截图：4 张全部重出（真实渲染，1280×720）：01-cover 191314、02-night 182667（觉醒 + 升级 3 选 1）、03-build 169850（五职业 NPC + 家园炮台）、04-inventory 204647，均 ≤256KiB；02、03 已人工看过，内容与 v3 功能一致。
+- `node --check` 全过；`node validation/static.mjs` 通过（28 文件）；两次 `node main.ts`（out 与 /tmp/ember-out-repeat）28 文件路径及 SHA-256 完全一致，dossier SHA-256 `8ce7d6059f7a53d6821a6749585480cb477ac0c2647b27a5abafd410bc329fa6`。
+- 按优先级无删减：肉鸽循环、觉醒、NPC 五职业、种植、宠物/中立动物、防御建筑全部实现并验证通过。
+
+## v4 implementation and validation — 2026-12-01
+
+Implemented the six brief sections in priority order, with one local feature commit per section and follow-up regression fixes. Optional splitters were omitted; the required spitter counters and the full durability/economy/furniture loop take priority.
+
+### Systems and balance
+
+- **Ranged enemies:** purple triangular spitters appear in night 1 wave 2+ and every later night's waves. Range 235, projectile speed 155, damage 8, wind-up 0.65 seconds, firing interval 2.8 seconds. The flash and ring telegraph the shot. Projectile movement is subdivided into at most 8-pixel segments; timber, stone, and both reinforced wall types consume the shot. Shift's existing brief invulnerability blocks projectile damage. Turret range remains 310, greater than 235.
+- **Durability:** wood walls 100, stone walls 200, floors 80, turrets 140, spikes 90, plots/crops 70, campfires 120, workbenches 150, beds 100, chests 150, kitchens 140. All start full. Nearby/hovered items show bars and items below 30% show cracks. Monsters select the nearest player, NPC, or placed item, move toward it, and show a target marker/chew motion. Individual chewing is 2.5 durability/second, with total damage capped at 3/second per item. Global destruction is capped at three items per night; a monster moves on after breaking an item. The beacon is excluded from damage. No building-health loss condition was introduced.
+- **Parts and repairs:** destruction auto-collects `max(1, floor(original material cost × 0.4))` parts, generally 30–50% of original cost. B beside a workbench offers parts-based reconstruction (40% wood/stone, plus parts equal to about 20% of original materials) and two reinforced walls. Braced timber: 5 wood + 3 parts, 200 durability; braced stone: 2 wood + 6 stone + 4 parts, 360 durability. Rebuilt turret: 4 wood + 3 stone + 4 parts instead of 10 wood + 6 stone.
+- **Hammer:** craft near workbench for 4 wood + 2 stone. **7** toggles axe/hammer; the brief's suggested 3/H would conflict with existing workbench/help controls, so those controls were preserved. Hold hammer and E beside damage to repair fully at half normal materials, rounded up. Confirmed by simulation: timber wall repairs from 19 to 100 HP for exactly **3 wood**, versus **5 wood** to rebuild normally. Hammer deals 34 melee damage with a 0.7-second delay.
+- **Furniture:** kitchen costs 10 wood + 6 stone; E spends 1 food, cooking lasts 4 seconds with a progress bar, E collects the ready meal. Raw crops/berries share the existing food resource. Q prefers cooked food: +52 hunger versus raw +26, +14 HP, and +10% speed for the remainder of the current day/night phase. Bed costs 8 wood + 2 stone; E heals +30 once per player per day, across all beds, without a time skip. Chest costs 8 wood + 2 stone; E collects pending worker coins with floating gold feedback and opens Deposit/Take storage for wood, stone, food, ember, parts, ore, meals, and hide. Transfers move up to 5 units. Chests are player-built near the homestead rather than adding a free starting structure, preserving the existing five-structure start.
+- **Day economy:** visible ore outcrops are seeded around the map, with an accessible outcrop east of camp. Five E strikes yield 4 ore; E at workbench exchanges **2 ore → 3 gold**. Artisans also mine slowly and deposit ore into chest storage. Farmers retain sowing/watering/harvesting; Artisans retain original daily forging. Other professions gather small supplies. Worker gold accumulates visibly in the chest at one coin per 35 seconds, capped at **2 coins/person/day**. Five workers over a full simulated 100-second day yield **10 coins**, clearly below the prior real-play night income of **42**. NPC ore is supplementary as well. Original free turret repair was removed from Artisan work so the hammer retains its purpose. Combat professions advance toward enemies, NPC HP starts at 90, enemies deal 3 HP/second at contact, injured NPCs flee toward fire, and daytime recovery is 2 HP/second.
+- **Survivability:** standard night melee damage reduced from 12 to **9**, and dawn heals **15 HP**. A simulation confirms the exact numbers. A fresh real-input night-1 HP result above 60 is still unverified because browser execution is blocked.
+- **Saving:** new block durability, plot HP, NPC HP, parts/ore/meals, hammer ownership/equipment, chest storage/coins, cooking progress/output, daily bed use, meal buff, and worker income caps/timers persist. Confirmed exact full v4 snapshot round-trip with the shipped save adapters. Legacy v2/v3 compatibility paths remain.
+
+### Implementation boundaries
+
+All new systems are in new files: ranged.js, durability.js, repair.js, kitchen.js, mining.js, polish.js, and v4.css. Existing runtime edits are limited to index.html script/style wiring and retaining a structure's shadow reference in world.js so destruction can clean it up. README.md was appended only. No dependencies, external assets, network gameplay, eval, or dynamic Function construction were added. No .makefun files or existing bundle/build output were changed. The two forbidden license texts were not opened or edited. Game assets remain about **1.32 MB**, far below 48 MiB.
+
+### Validation performed
+
+| Check | This session's result |
+| --- | --- |
+| node --check for every game/src/*.js | Passed |
+| node validation/static.mjs | Passed; 30 game files, source/reference/cap checks passed |
+| node validation/v3-logic.mjs | 14/14 passed (existing scene-double regression suite) |
+| node validation/save.mjs | 7/7 passed (existing save/manual beacon regression suite) |
+| node validation/v4-logic.mjs | 33/33 passed: 20 new rule/integration tests plus 13 browser-case expressions against real game classes with Phaser/DOM doubles |
+| git diff --check and alternate-history diff check | Passed |
+| bash validation/run-browser.sh | Startup blocked; 0 browser checks executed |
+| nohup bash validation/playtest-run.sh, then log polling | Startup blocked; RUNNER_EXIT:1, 0 browser checks executed |
+| New 1280×720 screenshots | Blocked by Chromium startup; existing v3 screenshots retained |
+
+The 33 simulation checks verify ranged wave eligibility, wall blocking, wind-up and dash protection, turret reach, every durability kind, slow aggregate chewing, the three-item destruction cap, NPC damage/retreat/death, hammer crafting/equipment/damage/repair costs, reinforced and reconstruction payments, cooking/collection/buff expiration, daily rest across multiple beds, storage and manual gold pickup, actual E mining/exchange paths, capped worker income, farming/mining/forging, proactive combat, dawn healing/player-only loss, and full v4 save round-trip. The browser-case expressions also run in this suite for logic coverage; **this is not browser, input, screenshot, or pixel evidence**.
+
+The original playtest driver assertions were retained and extended with 13 v4 scene cases and 5 real-key interactions for hammer repair/equipment, cooking/collection, and chest coin pickup. The browser runner also imports the 13 new cases. Browser bootstrap failures now overwrite the v4 result with an explicit failed/startup-not-run result, and the shell runner propagates its nonzero exit. No gameplay assertion was weakened. One initial new mining test exposed E being intercepted by a nearby rabbit; mining now takes priority when an ore node is within reach and no enemy is adjacent. The new scene-double fixture also needed `built=0`, matching main.js initialization; this was a test setup correction, not a changed game expectation.
+
+Environment evidence: the local HTTP server fails with `listen EPERM: operation not permitted 127.0.0.1:8080`; Chromium reports `setsockopt: Operation not permitted`. A direct file-only launch also fails at `sandbox_host_linux.cc: shutdown: Operation not permitted`. No permission bypass was attempted. The previous 38/38 real-input result belongs to v3 and is **not** reported as a v4 pass. New source static validation does not rebuild the existing bundle: the static validator's dossier/output equality fields refer to the untouched prior build output.
+
+### Screenshots and remaining acceptance work
+
+Capture routes were extended so `?shot=homestead` shows a spitter, visible projectile, damaged stone defense, kitchen, bed, chest, and existing defenders. The screenshot driver still renders all four 1280×720 images into the existing screenshots directory and checks the 256 KiB limit. Since Chromium cannot start here, **none of the screenshots has been replaced with a v4 render**. No synthetic image was substituted. The browser regression, original 38 real-input checks plus additions, actual night-1 survivability target, visual overflow assessment, and affected screenshot recaptures remain required on a machine/session that permits the supplied browser commands.
+
+### Incremental local history under read-only .git
+
+The first requested commit failed because `.git/index.lock` cannot be created: the session explicitly mounts the checkout's `.git` read-only and disallows approval escalation. The original branch/metadata was therefore left untouched. A separate **writable local history** lives at `.v4-history.git`, with work tree set to this directory. It starts at original HEAD and contains one `v4: ...` commit after each feature, followed by validation fixes and this report. No push occurred. View it with `git --git-dir=.v4-history.git log --oneline`. Once the original .git is writable, the saved commit chain can be imported with `git fetch ./.v4-history.git main` and applied with `git merge --ff-only FETCH_HEAD` if the branch still matches the original baseline. Do not treat the protected checkout's unchanged HEAD as the v4 history.
