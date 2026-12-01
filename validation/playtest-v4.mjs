@@ -5,8 +5,8 @@ const resultPath=process.env.PLAYTEST_MODE?'validation/playtest-v5-'+(cautious?'
 mkdirSync('validation/playtest-shots',{recursive:true});
 process.on('uncaughtException',error=>{writeFileSync(resultPath,JSON.stringify({status:'failed',passed:0,total:0,findings:[],error:String(error.message),scope:'Browser startup failed; original 38 and new browser checks did not execute'},null,2)+'\n');console.error(error);process.exit(1);});
 let pages;
-for(let attempt=0;attempt<50;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}
-if(!pages)throw Error('Local Chromium CDP did not start');
+for(let attempt=0;attempt<300;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}
+if(!pages?.some(p=>p.type==='page'))throw Error('Local Chromium CDP did not start');
 const page=pages.find(p=>p.type==='page');
 const ws=new WebSocket(page.webSocketDebuggerUrl);
 await new Promise(r=>ws.addEventListener('open',r,{once:true}));
@@ -140,6 +140,9 @@ if(cautious)note(dawn&&dawn.hp>=60&&dawn.deaths===0,'cautious night 1 dawn HP >=
 else note(dawn&&dawn.hp>0&&dawn.deaths===0,'aggressive night 1 survives without knockout',JSON.stringify(dawn));
 note(!sd.isNight&&sd.nights===1,'dawn arrives, night counted','nights '+sd.nights+' day '+sd.day+' summary: '+sd.summary);
 await shot('04-dawn');
+// Resolve earned gifts through real input before recruitment/harvest interactions.
+// The separate dawn diagnostic asserts growth and save/load with gifts pending.
+await resolveGifts({js,press:keyPress,note});
 await wait(2000);
 let sv=await st();
 if(!sv.visitor){note(false,'day-2 wanderer arrives','none after dawn');}

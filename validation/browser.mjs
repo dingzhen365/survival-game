@@ -2,7 +2,7 @@ import {writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {v3Cases} from './v3-cases.mjs';
 import {v4Cases} from './v4-cases.mjs';
-let pages;for(let attempt=0;attempt<50;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}if(!pages)throw Error('Local Chromium CDP did not start');
+let pages;for(let attempt=0;attempt<300;attempt++){try{pages=await (await fetch('http://127.0.0.1:9222/json')).json();if(pages.some(p=>p.type==='page'))break;}catch{}await new Promise(r=>setTimeout(r,100));}if(!pages?.some(p=>p.type==='page'))throw Error('Local Chromium CDP did not start');
 const page=pages.find(p=>p.type==='page');
 const ws=new WebSocket(page.webSocketDebuggerUrl);
 await new Promise(r=>ws.addEventListener('open',r,{once:true}));

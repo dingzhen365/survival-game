@@ -13,7 +13,7 @@ function art(x=0,y=0){
 const context={console,window:{},document:{createElement:()=>({})},localStorage:{getItem(){return null;}},Phaser:{Math:{Clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}}};
 context.window=context;
 vm.createContext(context);
-for(let name of ['world','audio','player','enemies','crafting','daynight','hud','save','awakening','roguelike','farming','defenses','npcs','pets','v3','ranged','durability','repair','kitchen','mining','polish','feedback','cards','bosses','curses','weapons','support-cards','v4b-save'])vm.runInContext(readFileSync('game/src/'+name+'.js','utf8'),context,{filename:name+'.js'});
+for(let name of ['world','audio','player','enemies','crafting','daynight','hud','save','awakening','roguelike','farming','defenses','npcs','pets','v3','ranged','durability','repair','kitchen','mining','polish','feedback','cards','bosses','curses','weapons','support-cards','v4b-save','v5-continuity','v5-crops','v5-companions','v5-territories','v5-pantry','v5-balance','v5-save-format'])vm.runInContext(readFileSync('game/src/'+name+'.js','utf8'),context,{filename:name+'.js'});
 const E=context.window.EW;context.EW=E;
 // Load the shipped scene entry point; replace only browser/bootstrap services.
 context.Phaser.Scene=class {};context.Phaser.Game=class {};
@@ -120,6 +120,29 @@ check('Farmer waters crops, Artisan mines and forges parts without bypassing wea
 check('Combat professions advance and attack while health remains forgiving',s=>{s.daynight.isNight=true;for(let role of ['Mage','Archer','Warrior']){let n=s.npcs.create(role,1900,1700,true);n.hp=90;s.npcs.people.push(n);let e=s.enemies.spawn(2100,1700);s.npcs.update(.1);assert.ok(n.x>1900,role);n.x=2050;n.y=1700;n.clock=0;s.npcs.work(n,.1);assert.ok(e.hp<38,role);clear(s);}});
 check('Dawn heals 15, melee damage is 9, and death still belongs to player HP',s=>{s.player.health=60;s.player.hurt=0;s.player.damage(12);assert.equal(s.player.health,51);s.daynight.time=159.99;s.daynight.update(.02);assert.equal(s.player.health,66);assert.equal(s.player.nights,1);s.player.hurt=0;s.player.damage(1000);assert.ok(s.ended&&!s.won);});
 check('V4 save/load restores all new structures resources worker income and cooking exactly',s=>{locate(s,1900,1700);s.player.inv.parts=12;s.player.inv.ore=8;s.player.inv.cooked=2;s.repair.owned=s.repair.hammer=true;let kitchen=s.worldMap.addStructure('kitchen',1800,1500);kitchen.cook=2.5;kitchen.hp=42;let chest=s.worldMap.addStructure('chest',1900,1500);chest.storage={wood:7,ore:3};chest.coins=8;let bed=s.worldMap.addStructure('bed',2000,1500);bed.restDay=1;s.worldMap.addStructure('reinforcedwall',2100,1500);let p=s.farming.create(1900,1600);p.hp=30;let n=s.npcs.create('Mage',1900,1700,true);Object.assign(n,{hp:44,income:1,incomeDay:1,workTime:4,mineClock:3});s.npcs.people.push(n);s.kitchen.buff=s.kitchen.phase;let data=JSON.parse(JSON.stringify(E.Save.snapshot(s)));assert.ok(E.Save.valid(data));let fresh=scene(data);E.Save.restore(fresh);assert.deepEqual(JSON.parse(JSON.stringify(E.Save.snapshot(fresh))),data);});
+check('V5 pending gift survives full subsystem restoration without losing crop species XP or level',s=>{
+ s.hud.update=()=>{};s.accumulator=0;s.rogue.level=4;s.rogue.xp=43;s.rogue.offer();let ids=s.rogue.choices.map(c=>c.id);
+ let p=s.farming.create(1216,1184,{crop:'berry',planted:true,watered:true,growth:27.9});let time=s.daynight.time;
+ for(let i=0;i<90;i++)E.Scene.prototype.update.call(s,0,1000/60);
+ assert.ok(s.daynight.time>time+1.4);assert.equal(p.stage,2);assert.equal(s.paused,false);
+ let data=JSON.parse(JSON.stringify(E.Save.snapshot(s))),fresh=scene(data);E.Save.restore(fresh);
+ assert.deepEqual(Array.from(fresh.rogue.choices,c=>c.id),Array.from(ids));assert.equal(fresh.rogue.xp,43);assert.equal(fresh.rogue.level,4);assert.equal(fresh.farming.plots[0].stage,2);assert.equal(fresh.paused,false);
+ fresh.rogue.choose(0);assert.equal(fresh.rogue.level,5);assert.equal(fresh.rogue.xp,11);assert.equal(fresh.rogue.choices.length,0);
+});
+check('V5 full save roundtrip retains two species plots depleted seeds pantry buff and den state',s=>{
+ s.player.inv.seed_wheat=3;s.player.inv.meat=6;s.player.inv.bread=2;s.player.inv.fang=1;s.garden.selected='mushroom';s.garden.spots[0].day=1;
+ s.farming.create(1300,1500,{crop:'mushroom',planted:true,watered:true,stage:1,growth:12});s.pets.animals[0].tamed=true;let dog=s.pets.animals.find(a=>a.kind==='dog');dog.tamed=true;dog.clock=.7;
+ s.pantry.selected='soup';s.pantry.buff={damage:.1,day:1};s.pantry.hideArmor=true;s.cards.stats.armor=1;let k=s.worldMap.addStructure('kitchen',1800,1700);k.cook=2;k.dish='soup';s.territories.hit(s.territories.units[0],100);
+ let data=JSON.parse(JSON.stringify(E.Save.snapshot(s)));assert.ok(E.Save.valid(data));let fresh=scene(data);E.Save.restore(fresh);assert.deepEqual(JSON.parse(JSON.stringify(E.Save.snapshot(fresh))),data);assert.equal(fresh.pets.companions.length,2);
+ let old=JSON.parse(JSON.stringify(data));delete old.v5;for(let a of old.v3.pets.animals)delete a.kind;old.v3.pets.animals=old.v3.pets.animals.slice(0,4);old.v3.pets.animals.forEach(a=>a.tamed=false);let legacy=scene(old);E.Save.restore(legacy);assert.equal(legacy.pets.animals.filter(a=>a.kind==='dog').length,1);assert.equal(legacy.territories.units.length,3);
+});
+check('V5 validator rejects unknown crops negative new resources third pet and forged gifts',s=>{
+ const data=()=>JSON.parse(JSON.stringify(E.Save.snapshot(s)));let v=data();v.player.inv.meat=-1;assert.equal(E.Save.valid(v),false);v=data();v.v3.farming.push({x:10,y:10,crop:'unknown',stage:0,growth:0,planted:true,watered:true});assert.equal(E.Save.valid(v),false);v=data();v.v3.pets.animals.slice(0,3).forEach(a=>a.tamed=true);assert.equal(E.Save.valid(v),false);v=data();v.v5.gifts=['forged'];assert.equal(E.Save.valid(v),false);v=data();v.v5.territories[0].units[0].hp=999;assert.equal(E.Save.valid(v),false);
+});
+check('V5 pending injury and replacement survive save without charging gold twice',s=>{
+ s.daynight.isNight=true;s.daynight.time=125;s.rogue.coins=100;s.curses.knockout();let data=JSON.parse(JSON.stringify(E.Save.snapshot(s))),fresh=scene(data);E.Save.restore(fresh);assert.equal(fresh.curses.pending,'new');assert.equal(fresh.paused,true);assert.equal(fresh.rogue.coins,90);fresh.rogue.choose(0);assert.equal(fresh.curses.pending,null);assert.equal(fresh.rogue.coins,90);
+ s.curses.pending=null;s.curses.active=['damage','speed','gold'];s.rogue.choices=[];s.curses.knockout();s.rogue.choose(1);assert.equal(s.curses.pending,'swap');data=JSON.parse(JSON.stringify(E.Save.snapshot(s)));assert.ok(E.Save.valid(data));fresh=scene(data);E.Save.restore(fresh);assert.equal(fresh.curses.pending,'swap');assert.equal(fresh.rogue.choices.length,3);fresh.rogue.choose(2);assert.equal(fresh.curses.active.length,3);assert.equal(fresh.curses.pending,null);
+});
 v4bCases({check,scene,E,context,vm,locate,clear});
 nightSimulation({check,E,locate});
 for(let [name,expression]of v4Cases){context.emberwild=scene();assert.equal(vm.runInContext(expression,context),true,name);checks.push('Browser-case logic: '+name);}
