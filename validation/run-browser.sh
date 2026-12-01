@@ -18,3 +18,5 @@ JS
  cat validation/browser-run.log
  exit 1
 fi
+
+node validation/v5-awakening-browser.mjs
