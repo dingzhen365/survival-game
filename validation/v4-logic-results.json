@@ -1,7 +1,8 @@
 {
-  "passed": 56,
+  "passed": 57,
   "checks": [
     "Capture setup preserves v4 inventory and Artisan produces numeric parts",
+    "S overwrites old save during level-up choices and restores latest nights and coins",
     "Spitters start at night 1 wave 2 and night 2 wave 1",
     "Timber stone and both reinforced walls block traveling spit",
     "Spitters telegraph before firing; dash dodges projectile damage",

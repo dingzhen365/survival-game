@@ -23,11 +23,18 @@ context.document.fonts={ready:Promise.resolve()};context.URLSearchParams=URLSear
 context.location={search:''};
 vm.runInContext(readFileSync('game/src/main.js','utf8'),context,{filename:'main.js'});
 
-function scene(saved=null){
+function scene(saved=null,entry=false){
  const callbacks=[];
- let s={paused:false,ended:false,capture:false,pendingSave:saved,add:{graphics:()=>art(),image:(x,y)=>art(x,y),ellipse:(x,y)=>art(x,y),star:(x,y)=>art(x,y),text:(x,y)=>art(x,y),circle:(x,y)=>art(x,y)},time:{delayedCall(_ms,fn){fn();}},audio:{enabled:true,play(){}},hud:{root:{addEventListener(){}},render(){}},floatText(){},message(t){this.lastMessage=t;},finish(won){this.ended=true;this.won=won;},input:{activePointer:{x:0,y:0},keyboard:{addKeys(keys){return Object.fromEntries(keys.split(',').map(k=>[k,{isDown:false}]));},addCapture(){},on(type,fn){callbacks.push(fn);}}},cursors:{left:{},right:{},up:{},down:{}},cameras:{main:{getWorldPoint:(x,y)=>({x,y}),centerOn(){},shake(){}}}};
+ let s={paused:false,ended:false,capture:false,pendingSave:saved,add:{graphics:()=>art(),image:(x,y)=>art(x,y),ellipse:(x,y)=>art(x,y),star:(x,y)=>art(x,y),text:(x,y)=>art(x,y),circle:(x,y)=>art(x,y)},time:{delayedCall(_ms,fn){fn();}},audio:{enabled:true,play(){},unlock(){}},hud:{root:{addEventListener(){}},render(){}},floatText(){},message(t){this.lastMessage=t;},finish(won){this.ended=true;this.won=won;},input:{on(){},activePointer:{x:0,y:0},keyboard:{createCursorKeys(){return s.cursors;},addKeys(keys){return Object.fromEntries(keys.split(',').map(k=>[k,{isDown:false}]));},addCapture(){},on(type,fn){callbacks.push(fn);}}},cursors:{left:{},right:{},up:{},down:{}},cameras:{main:{getWorldPoint:(x,y)=>({x,y}),centerOn(){},shake(){},setBounds(){return this;},startFollow(){return this;},stopFollow(){}}}};
  const group=()=>({create:(x,y)=>art(x,y)});
  s.physics={world:{setBounds(){}},add:{staticGroup:group,group,collider(){},sprite:(x,y)=>art(x,y)}};
+ if(entry){
+  const original={Audio:E.Audio,HUD:E.HUD,makeTextures:E.makeTextures};
+  E.Audio=class {constructor(){return s.audio;}};E.HUD=class {constructor(){return s.hud;}};E.makeTextures=()=>{};
+  s.setupCapture=E.Scene.prototype.setupCapture;
+  try{E.Scene.prototype.create.call(s);}finally{Object.assign(E,original);}
+  s.callbacks=callbacks;return s;
+ }
  s.worldMap=new E.World(s,82731,saved?.structures);s.player=new E.Player(s);s.player.built=0;s.crafting=new E.Crafting(s);s.daynight=new E.DayNight(s);s.enemies=new E.Enemies(s);E.initV3(s);s.callbacks=callbacks;
  return s;
 }
@@ -44,6 +51,21 @@ check('Capture setup preserves v4 inventory and Artisan produces numeric parts',
   capture.npcs.work(artisan,.1);assert.equal(capture.player.inv.parts,2,mode);
   assert.ok(Number.isFinite(capture.player.inv.parts));
  }
+});
+check('S overwrites old save during level-up choices and restores latest nights and coins',()=>{
+ const storage=context.localStorage;let value=null,writes=0;
+ context.localStorage={getItem(){return value;},setItem(key,v){value=v;writes++;}};
+ try{
+  let s=scene(null,true),key=()=>{for(let fn of s.callbacks)fn({code:'KeyS',repeat:false});};
+  key();assert.equal(writes,1);assert.equal(JSON.parse(value).player.nights,0);
+  s.player.nights=1;s.rogue.coins=37;s.daynight.time=125;s.daynight.isNight=true;
+  s.rogue.offer();assert.equal(s.rogue.choices.length,3);
+  key();assert.equal(writes,2);assert.equal(s.rogue.choices.length,3);
+  let saved=E.Save.read();assert.ok(saved);assert.equal(saved.player.nights,1);assert.equal(saved.v3.rogue.coins,37);
+  let fresh=scene(saved);E.Save.restore(fresh);assert.equal(fresh.player.nights,1);assert.equal(fresh.rogue.coins,37);assert.equal(fresh.daynight.time,125);
+  for(let fn of s.callbacks)fn({code:'KeyS',repeat:true});assert.equal(writes,2);
+  s.ended=true;key();assert.equal(writes,2);s.ended=false;s.pendingSave=saved;key();assert.equal(writes,2);
+ }finally{context.localStorage=storage;}
 });
 check('Spitters start at night 1 wave 2 and night 2 wave 1',s=>{s.daynight.isNight=true;s.rogue.spawnWave(1);assert.ok(s.enemies.list.every(e=>e.kind!=='spitter'));clear(s);s.rogue.spawnWave(2);assert.ok(s.enemies.list.some(e=>e.kind==='spitter'));clear(s);s.daynight.day=2;s.rogue.spawnWave(1);assert.ok(s.enemies.list.some(e=>e.kind==='spitter'));});
 check('Timber stone and both reinforced walls block traveling spit',s=>{for(let type of ['wall','stonewall','reinforcedwall','reinforcedstone']){locate(s,1400,1000);let o=s.worldMap.addStructure(type,1250,1000);let before=s.player.health,blocked=s.ranged.blocked;s.ranged.fire({x:1100,y:1000});for(let i=0;i<50;i++)s.ranged.update(.05);assert.equal(s.player.health,before);assert.equal(s.ranged.blocked,blocked+1);o.sprite.destroy();s.worldMap.structures=s.worldMap.structures.filter(v=>v!==o);}});
