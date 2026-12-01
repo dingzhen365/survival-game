@@ -1,0 +1,6 @@
+[
+  {"name":"01-cover.jpg","query":"?shot=cover"},
+  {"name":"02-night.jpg","query":"?shot=night"},
+  {"name":"03-build.jpg","query":"?shot=build"},
+  {"name":"04-inventory.jpg","query":"?shot=pack"}
+]

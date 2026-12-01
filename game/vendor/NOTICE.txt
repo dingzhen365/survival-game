@@ -1,0 +1,2 @@
+Phaser 3.90.0, MIT. Original license: phaser-LICENSE.md.
+Local compatibility patch: the webpack global-object fallback uses window instead of dynamic code generation. Desktop Chrome already supplies globalThis; this does not alter rendering or gameplay.

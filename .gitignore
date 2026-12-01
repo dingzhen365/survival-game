@@ -1,0 +1,8 @@
+node_modules/
+out/
+validation/
+codex-build.log
+codex-last-message.txt
+REPORT.md
+package.json
+package-lock.json
