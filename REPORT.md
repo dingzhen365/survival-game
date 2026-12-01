@@ -294,3 +294,26 @@ External agent must still do, in order:
 4. Review/merge the incremental history commits into submission repo; rebuild deterministic package/dossier twice; run local check --repo --transcripts; include both v5 Codex build sessions in bundle; merge/push/bundle/submit through the established external process, with explicit keypair and credentials kept outside logs/repo. This session made no push or submission.
 
 Deferred to v6 by requested priority: bee/spider nests, bear, inter-species predation and feeding pacification. No additional systems should be added before external regression results are reviewed. If a browser/input failure appears, fix only its demonstrated cause and rerun the affected checks.
+
+## v5c · kitchen recipe pointer repair (2026-12-01)
+
+External failure, copied from `validation/v5-ecology.log` (check 9; preceding eight passed):
+```
+AssertionError [ERR_ASSERTION]: real recipe button and E start wheat bread
+    at check (file:///data/home/makefun/survival/validation/v5-ecology-browser.mjs:6:40)
+    at async file:///data/home/makefun/survival/validation/v5-ecology-browser.mjs:32:2
+```
+
+Cause found in source and reproduced at the render/state level: the pantry recipe handler already uses `pointerdown`; it is not waiting for a lost click. The recipe lives deep in `.home small`, which has `max-height:172px; overflow:auto`. The browser helper scrolls bread into view before obtaining its coordinates. However, `v3.js` removes/recreates `.v3hud` on every HUD render, even when the base HUD skips rendering and even on the `?shot=cover` route. Its replacement HOME ledger starts at scrollTop 0, so a render between coordinate lookup and mousePressed loses the scrolled recipe position. Finding the button in the DOM does not establish that the later pointer hits it. Acting on pointer-down only solved replacement after pointer-down, not this earlier scroll loss.
+
+The exact kitchen coordinates (1800,1800; player 1800,1825), selected bread and one wheat were also exercised through the actual adapters: no nearby seed forage point, and E cooks bread with cook=4 and wheat=0. The new regression invokes the registered pantry pointer-down handler and main.js KeyE callbacks, then cooks and collects bread. This rules out a recipe cost or E-priority failure for that fixture once bread is selected. Actual browser hit-testing remains for external confirmation; no browser was launched in this sandbox.
+
+Change: new `game/src/v5-kitchen-scroll.js` preserves HOME ledger scrollTop across the complete render chain only while a kitchen is in range. `game/index.html` adds its local script before main.js. No recipe, interaction priority, timing, balance or other gameplay behavior changed. `validation/v4-logic.mjs` exports its existing fixture helpers in one line for the new `validation/v5-kitchen-scroll-unit.mjs`; the latter first reproduces the original scroll reset with DOM services doubled, then checks ordinary/forced render preservation and pointer-down → main KeyE → bread cooking/collection.
+
+Sandbox verification passed:
+- `node --check game/src/v5-kitchen-scroll.js`, `node --check validation/v4-logic.mjs`, `node --check validation/v5-kitchen-scroll-unit.mjs`.
+- `node validation/v5-kitchen-scroll-unit.mjs`: original render reset reproduced; repaired scroll/selection/KeyE/cook/collect passed; imported original regression harness also passed 72/72.
+- `node validation/v5-ecology-unit.mjs` and `node validation/v5-continuity-unit.mjs` passed.
+- `node validation/static.mjs` passed: game 1,391,868 bytes, 42 local HTML/CSS references, below 48 MiB; no forbidden constructs or external source references. Existing packaged outputs remain unchanged; this does not mean they were rebuilt from v5c.
+
+External agent must rerun **`bash validation/run-v5.sh all`** in full (diag, ecology, awakening, aggressive, cautious), then **`bash validation/run-browser.sh`**, against this committed source. In particular confirm that real mouse input selects bread after scrolling, E starts it at exactly 4 seconds and consumes wheat, and E collects/Q eats it. Browser input/rendering, screenshots and real playtest outcomes are not claimed here. No push or competition submission performed.

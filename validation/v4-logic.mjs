@@ -149,3 +149,4 @@ nightSimulation({check,E,locate});
 for(let [name,expression]of [...v3Cases.filter(([,expression])=>!expression.includes('document.')&&!expression.includes('tintTopLeft')),...v4Cases]){context.emberwild=scene();assert.equal(vm.runInContext(expression,context),true,name);checks.push('Browser-case logic: '+name);}
 writeFileSync('validation/v4-logic-results.json',JSON.stringify({passed:checks.length,checks,scope:'Actual gameplay classes with Phaser and DOM doubles; not browser/input/render evidence'},null,2)+'\n');
 console.log('V4 LOGIC '+checks.length+'/'+checks.length+' passed');
+export {scene,E,context,locate};
