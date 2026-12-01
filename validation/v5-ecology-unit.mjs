@@ -41,3 +41,6 @@ for(let id of ['meal','bread','soup','roast','meat']){let o={};s.pantry.selected
 s.player.hunger=10;s.player.health=20;s.pantry.eat();assert.equal(s.player.hunger,55);assert.equal(s.pantry.buff.damage,.15);s.pantry.eat();assert.equal(s.pantry.buff.damage,.15);s.player.hunger=10;s.pantry.eat();assert.equal(s.player.hunger,80);assert.equal(s.player.health,40);
 s.player.inv.hide=3;s.player.inv.fang=1;s.player.inv.parts=2;s.pantry.craft('armor');s.pantry.craft('armor');assert.equal(s.cards.stats.armor,1);s.pantry.craft('fang');assert.equal(s.cards.stats.damage,.05);assert.equal(s.player.inv.fang,0);
 console.log('PASS ingredient cooking costs/outputs, meals and strongest nonstacking food buff, hide armor and fang honing');
+vm.runInContext(fs.readFileSync('game/src/v5-balance.js','utf8'),ctx);
+s.player.nights=0;s.curses={deaths:0};s.daynight.day=1;assert.equal(EW.openingWaveCount(s,1,5),4);assert.equal(EW.openingWaveCount(s,2,7),7);assert.equal(EW.openingWaveCount(s,3,9),9);s.daynight.day=2;assert.equal(EW.openingWaveCount(s,1,7),7);s.daynight.day=3;assert.equal(EW.openingWaveCount(s,1,9),9);s.daynight.day=1;s.curses.deaths=1;assert.equal(EW.openingWaveCount(s,1,5),5);
+console.log('PASS first-night wave 1 is four; later waves/nights and injury replays unchanged');

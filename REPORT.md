@@ -255,3 +255,8 @@ Required external continuation (no game files have changed, so diagnosis still t
 - Added Pantry recipes: crop meal, wheat bread (+70 hunger/+20 HP), mushroom soup (+40 hunger/+10% damage until dawn), pepper+meat spicy roast (+45 hunger/+15% damage until dawn), and plain roasted meat. Kitchen buttons choose ingredients; automatic mode follows selected crop. Existing E cook/wait/collect and Q eat paths remain. Meal buffs use the strongest current food bonus and expire at dawn without stacking.
 - Added bench buttons for hide armor (3 hide, +1 armor, once) and fang honing (1 fang/2 parts, +5% weapon damage), connecting wolf/hunting drops to existing persisted card stats. Pantry selection, dishes, buff and armor ownership save with kitchens.
 - Sandbox: all ecology/continuity unit checks, changed JS syntax and static checks passed; ingredient costs/outputs, health/hunger, strongest buff, armor and honing covered. External needs real UI cooking/seed/pet/wolf checks plus updated screenshots.
+
+## v5 continuation · checkpoint 6: opening-wave tuning
+- Aggressive baseline dawn HP was 65.5, already alive above 60, so selected the narrowest requested change: only first calendar night / first wave count 5→4. Ordinary HP, contact damage, wave 2/3 and nights 2/3 unchanged. Injury replay nights are excluded from the reduction.
+- Tightened the main-loop gift boundary so no further combat ticks or placement clicks run after a daytime card offer.
+- Sandbox: opening-wave unit check confirms 4/7/9 opening-night waves and unchanged later nights/injury replay. Full ecology/continuity checks, syntax and static passed. Cautious dawn ≥60 and aggressive survival remain explicitly unverified until external full playtests; no simulated HP claim substituted.

@@ -74,7 +74,7 @@ EW.Roguelike=class {
  }
  spawnWave(wave){
   this.wave=wave;
-  let s=this.s,day=s.daynight.day,count=3+wave*2+(day-1)*2;
+  let s=this.s,day=s.daynight.day,count=EW.openingWaveCount(s,wave,3+wave*2+(day-1)*2);
   for(let i=0;i<count;i++){
    let angle=(i/count+wave*.17)*Math.PI*2;
    let x=Phaser.Math.Clamp(s.player.x+Math.cos(angle)*340,60,2500);
