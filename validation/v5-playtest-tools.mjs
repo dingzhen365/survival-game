@@ -10,7 +10,7 @@ export async function cautiousMove({js,press,hold,state}) {
   // Use the existing playtest's relocation convention to reach the defensive line.
   await js(`(()=>{const s=emberwild,f=s.worldMap.structures.find(o=>o.type==='fire');if(f)s.player.sprite.setPosition(f.x,f.y+35);})()`);
   await press('Space',' ');
-  await hold('KeyD','d',100);
+  await kite({js,hold});
   return true;
 }
 

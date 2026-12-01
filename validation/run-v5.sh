@@ -4,6 +4,10 @@ set -euo pipefail
 cd /data/home/makefun/survival
 mode=${1:-diag}
 case "$mode" in diag|awakening|aggressive|cautious|all) ;; *) echo 'Usage: bash validation/run-v5.sh [diag|awakening|aggressive|cautious|all]' >&2; exit 2;; esac
+if [ "$mode" = all ]; then
+ for phase in diag awakening aggressive cautious; do bash "$0" "$phase"; done
+ exit
+fi
 profile_dir=$(mktemp -d /tmp/emberwild-v5.XXXXXX)
 node serve.ts > /tmp/ember-v5-server.log 2>&1 &
 server_pid=$!
@@ -18,6 +22,4 @@ run_mode(){
  aggressive|cautious) PLAYTEST_MODE="$1" node validation/playtest-v4.mjs 2>&1 | tee "validation/playtest-v5-$1.log" ;;
  esac
 }
-if [ "$mode" = all ]; then
- for phase in diag awakening aggressive cautious; do run_mode "$phase"; done
-else run_mode "$mode"; fi
+run_mode "$mode"

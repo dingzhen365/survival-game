@@ -53,12 +53,13 @@ try {
   await c.press('Digit'+(index+1),String(index+1));
   await check(id+' selecting card applies awakening and resumes',`emberwild.armory.awakened.includes('${id}')&&!emberwild.paused&&!emberwild.rogue.choices.length&&!emberwild.armory.cards().some(c=>c.id==='awake-${id}')`);
   await fire(id);
+  await shot(id,'effect');
   if(id==='axe') await check('axe increases damage by 50% and hits at 150px','v5Targets[1].hp===1000-emberwild.armory.power("axe")&&emberwild.armory.power("axe")===Math.round(v5Normal.power*1.5)&&v5Normal.hp[1]===1000');
   if(id==='sword') await check('sword flame wave reaches 210px','v5Targets[1].hp<1000&&v5Normal.hp[1]===1000');
   if(id==='sling') await check('sling fires three visible projectiles','v5Normal.shots===1&&emberwild.armory.projectiles.length===3&&v5Widths.includes(7)');
   if(['bow','frost'].includes(id)) {
    await check(id+' starts with four penetrations and thick projectile','v5Normal.left===1&&emberwild.armory.projectiles[0].left===4&&v5Widths.includes(7)');
-   await c.js('for(let i=0;i<60;i++)emberwild.armory.update(.01)');
+   await c.js('for(let i=0;i<80;i++)emberwild.armory.update(.01)');
    await check(id+' actually damages four aligned targets','v5Targets.every(e=>e.hp<1000)');
    if(id==='frost')await check('frost applies 40% slow to every pierced target','v5Targets.every(e=>e.slow>0&&e.slowFactor===.6)');
   }

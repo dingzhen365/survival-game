@@ -107,7 +107,7 @@ while(Date.now()-combatStart<55000){
     note(s2.level===lvlBefore+1,'level-up 3-choice -> level '+(lvlBefore+1),'chose '+nm);
     chose=true;continue;
   }
-  if(!dashed&&s.awakened){await keyPress('ShiftLeft','Shift');await wait(300);let s2=await st();note(s2.dashCd>0,'Shift dash triggers cooldown','cd '+s2.dashCd);dashed=true;}
+  if(!dashed&&s.awakened&&(!cautious||await js('!!emberwild.enemies.nearest(emberwild.player,80)'))){await keyPress('ShiftLeft','Shift');await wait(300);let s2=await st();note(s2.dashCd>0,'Shift dash triggers cooldown','cd '+s2.dashCd);dashed=true;}
   if(cautious&&await cautiousMove({js,press:keyPress,hold:keyHold,state:s})){await wait(350);continue;}
   if(!cautious&&s.hp<25&&!healed){healed=true;note(true,'player hp fell below 25 during night','hp '+s.hp+' (will retreat to fire)');await js('(()=>{let s=emberwild,f=s.worldMap.structures.find(o=>o.type==="fire");if(f)s.player.sprite.setPosition(f.x,f.y+40);})()');await wait(3000);}
   if(s.enemies===0&&s.wave>=3){break;}
