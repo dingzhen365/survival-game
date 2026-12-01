@@ -244,3 +244,9 @@ Required external continuation (no game files have changed, so diagnosis still t
 - Pet species, homes and task timers persist; old saves acquire missing wild species while keeping original rabbits and existing companion. No companion progression system added.
 - Sandbox: ecology unit checks passed for all taming costs, cap, repeated save migration, dog damage/taunt, cat resource delivery and deer rewards; syntax/static checks passed. Browser rendering, collision/movement and the existing rabbit playtest still require external verification.
 - Next required feature: wolf territory. Ingredient cooking and first-wave adjustment follow if time permits.
+
+## v5 continuation · checkpoint 4: wolf territory (required scope complete in source)
+- Added shared TerritoryKinds descriptors and Territories controller, with one fixed wolf den away from starting camp, visible boundary/footprints, three guards, outer warning, inner encirclement, bounded chase and return/healing. Wolves use the real weapon hit/projectile and dog targeting paths, while avoiding shade spawning, gold/ember rewards and shelter chewing.
+- E dismantles the den in four steps; first damage summons two guards, final removal yields 8 wood/2 parts and remaining pack disperses after 12 seconds. Empty intact dens regenerate one wolf after two days. Den and live wolves persist; knockout preserves wild pack state.
+- Wolf drops: meat, hide, deterministic occasional fang. Bench use for fang/hide is the next small integration (not yet implemented in this checkpoint).
+- Sandbox: ecology checks cover warning/attack/leash, rewards without night gold, two-day regeneration, save restoration and dismantling; syntax/static checks passed. No browser pass claimed. Required crops, pets and wolf mechanics now authored and committed; external visual/real-input checks remain.

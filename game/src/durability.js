@@ -18,7 +18,7 @@
    this.onDestroyed?.(o);s.floatText(o.x,o.y-35,'BROKEN · PARTS','#f6b88c');s.message('A '+(EW.recipes[o.type]?.name||o.type)+' broke · rebuild or repair your refuge');}
   update(dt){let s=this.s,g=this.art;g.clear();if(this.night!==s.daynight.day){this.night=s.daynight.day;this.destroyed=0;}
    let items=this.items();for(let o of items){this.setup(o);o.chewed=0;}
-   if(s.daynight.isNight)for(let e of s.enemies.list){if(e.hp<=0||e.boss)continue;
+   if(s.daynight.isNight)for(let e of s.enemies.list){if(e.hp<=0||e.boss||e.territory)continue;
     let target=s.player,range=EW.distance(e,target);
     for(let n of s.npcs.people){n.hp??=90;if(n.hp>0&&EW.distance(e,n)<range){target=n;range=EW.distance(e,n);}}
     if(e.spentNight!==s.daynight.day&&this.destroyed<3)for(let o of items)if(o.hp>0&&EW.distance(e,o)<range){target=o;range=EW.distance(e,o);}
