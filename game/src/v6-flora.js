@@ -51,7 +51,7 @@
         x:p.x,y:p.y,phase:r()*6.28
       });
       let w=s.worldMap,lakes=[...(w.lakes||[]),{
-        x:665*w.scale,y:700*w.scale,rx:140*w.scale,ry:140*w.scale
+        x:w.pond.x,y:w.pond.y,rx:w.pond.r,ry:w.pond.r
       }];
       for(let l of lakes)for(let j=0; j<3; j++){
         for(let i=0; i<20; i++){

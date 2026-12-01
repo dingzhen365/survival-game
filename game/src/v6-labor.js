@@ -88,7 +88,7 @@
       }
       if(p==='fish'){
         let w=s.worldMap,lakes=[...(w.lakes||[]),{
-          x:665*w.scale,y:700*w.scale,rx:140*w.scale,ry:140*w.scale
+          x:w.pond.x,y:w.pond.y,rx:w.pond.r,ry:w.pond.r
         }],spots=[];
         for(let l of lakes)for(let j=0; j<16; j++){
           let a=j*Math.PI/8,q={

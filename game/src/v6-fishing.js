@@ -2,10 +2,10 @@
 (()=>{
   // Independent RNG stream: water layout never changes the old terrain stream.
   EW.lakeLayout=function(seed,w,h){
-    let r=EW.rng(seed+606),a=[],count=2+Math.floor(r()*2);
+    let r=EW.rng(seed+606),a=[],count=2+Math.floor(r()*2),pond=EW.pondForMap(w/2560);
     for(let j=0; j<500&&a.length<count; j++){
       let rx=115+r()*65,ry=85+r()*55,x=240+r()*(w-480),y=260+r()*(h-520);
-      if(Math.hypot(x-1200,y-1120)<520||Math.abs(x-(1580*w/2560+Math.sin(y/(230*w/2560))*95*w/2560))<rx+190||Math.hypot(x-665*w/2560,y-700*w/2560)<rx+250||a.some(b=>Math.hypot(x-b.x,y-b.y)<rx+b.rx+170)||x<950&&y>h-950)continue;
+      if(Math.hypot(x-1200,y-1120)<520||Math.abs(x-(1580*w/2560+Math.sin(y/(230*w/2560))*95*w/2560))<rx+190||Math.hypot(x-pond.x,y-pond.y)<rx+pond.r+100||a.some(b=>Math.hypot(x-b.x,y-b.y)<rx+b.rx+170)||x<950&&y>h-950)continue;
       a.push({
         x,y,rx,ry
       });

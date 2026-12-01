@@ -2,6 +2,9 @@
 // Saves without v6 retain their exact terrain, RNG sequence and boundaries.
 EW.WIDTH=3840;
 EW.HEIGHT=3360;
+// The camp stays at its established coordinates. Northward pond clearance keeps
+// the scaled old landmark from covering the camp's bench, fire and starter trees.
+EW.pondForMap=scale=>({x:665*scale,y:700*scale-(scale>1?400:0),r:140*scale});
 // Count accepted resources rather than losing density to lake/river rejection.
 EW.seedWilderness=function(w){
   let count=0;
